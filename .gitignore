@@ -1,0 +1,24 @@
+# Dépendances
+node_modules/
+
+# Fichiers de build
+dist/
+build/
+
+# Secrets / configuration locale
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Éditeurs / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Builds TypeScript
+*.tsbuildinfo

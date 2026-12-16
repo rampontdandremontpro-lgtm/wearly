@@ -1,0 +1,266 @@
+# Wearly — Dressing virtuel
+
+Application web de **dressing virtuel personnel** : personnaliser un avatar 3D selon ses
+mensurations, essayer virtuellement des vêtements et bénéficier de recommandations
+intelligentes.
+
+Projet de cours **TypeScript** sur deux jours. La V1 se concentre sur la gestion du
+dressing (vêtements, tenues, catégories, marques, couleurs) avec persistance **MySQL**.
+
+> ⚠️ **Périmètre de la première étape** : ce dépôt contient la documentation (glossaire,
+> user stories), la structure du projet (frontend, backend, database) et la configuration
+> de base (Express + TypeScript + MySQL, React + Vite + Tailwind + React Router). Les
+> fonctionnalités métier et les pages finales seront développées dans les étapes suivantes.
+
+---
+
+## Stack technique
+
+| Couche | Technologies |
+|--------|--------------|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router |
+| Backend | Node.js, Express, TypeScript, mysql2, dotenv, cors, tsx |
+| Base de données | MySQL (via XAMPP/MariaDB local) — **pas d'ORM, pas de SQLite** |
+| Gestionnaire de paquets | npm |
+| Versionnement | Git / GitHub |
+
+> L'évolution 3D (Three.js, React Three Fiber, Drei, Blender, modèles GLB) **n'est pas
+> installée pour l'instant**.
+
+---
+
+## Structure du projet
+
+```text
+wearly/
+├── frontend/            # Application React (Vite + TypeScript + Tailwind + Router)
+│   └── src/
+│       ├── main.tsx     # Point d'entrée React (BrowserRouter)
+│       ├── App.tsx      # Routes et pages (squelette)
+│       └── index.css    # Import Tailwind
+├── backend/             # API Express (TypeScript, mode strict)
+│   └── src/
+│       ├── index.ts     # Démarrage du serveur
+│       ├── app.ts       # Application Express (CORS, JSON, routes)
+│       ├── config/db.ts # Pool de connexions MySQL (mysql2/promise)
+│       └── routes/health.ts # GET /api/health (SELECT 1)
+├── database/
+│   ├── schema.sql       # Schéma MySQL (10 tables) — collation adaptée à MariaDB
+│   └── seed.sql         # Données de démonstration
+├── shared/
+│   └── types/           # Types partagés (à venir)
+├── docs/
+│   ├── GLOSSAIRE.md
+│   └── USER_STORIES.md
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Prérequis
+
+Vérifier les versions :
+
+```bash
+node --version   # v24.x (recommandé)
+npm --version    # v11.x
+git --version
+mysql --version  # ou l'exécutable du serveur local (XAMPP/MariaDB)
+```
+
+---
+
+## Installation
+
+### 1. Cloner et installer les dépendances
+
+```bash
+git clone https://github.com/rampontdandremontpro-lgtm/wearly.git
+cd wearly
+
+# Frontend
+cd frontend
+npm install
+
+# Backend
+cd ../backend
+npm install
+```
+
+### 2. Configurer les variables d'environnement
+
+Chaque dossier possède un fichier `.env.example` à copier vers `.env` :
+
+```bash
+# Backend (identifiants MySQL, port, CORS)
+cp backend/.env.example backend/.env
+
+# Frontend (URL de l'API)
+cp frontend/.env.example frontend/.env
+```
+
+> ⚠️ Le fichier `.env` contient des secrets (identifiants MySQL) : il est **exclu de Git**
+> via `.gitignore`. Ne jamais le versionner.
+
+### 3. Démarrer MySQL et initialiser la base de données
+
+Démarrer **MySQL** (et **Apache** pour phpMyAdmin) via le **panneau de contrôle XAMPP** ou
+les scripts `mysql_start.bat` / `apache_start.bat` (dans `C:\xampp`).
+
+La base `wearly` s'initialise à partir des scripts fournis (voir « Base de données ») :
+
+```bash
+# À exécuter une seule fois, depuis la racine du projet :
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+> Sur la machine de cours, la base a déjà été initialisée (10 tables + données de
+> démonstration).
+
+---
+
+## Lancer le projet (développement)
+
+Ouvrir deux terminaux :
+
+```bash
+# Terminal 1 — Backend (http://localhost:3000)
+cd backend
+npm run dev
+
+# Terminal 2 — Frontend (http://localhost:5173)
+cd frontend
+npm run dev
+```
+
+Vérifier la connexion API/MySQL :
+
+```bash
+curl http://localhost:3000/api/health
+# → {"status":"ok","message":"API et base de données opérationnelles"}
+```
+
+---
+
+## Scripts disponibles
+
+### Backend
+
+| Commande | Description |
+|----------|-------------|
+| `npm run dev` | Lance le serveur en mode développement (tsx watch, rechargement auto) |
+| `npm run build` | Compile TypeScript vers `dist/` |
+| `npm start` | Lance la version compilée (`node dist/index.js`) |
+| `npm run typecheck` | Vérifie les types sans émettre de fichiers (`tsc --noEmit`) |
+
+### Frontend
+
+| Commande | Description |
+|----------|-------------|
+| `npm run dev` | Lance le serveur de développement Vite |
+| `npm run build` | Compile et construit pour la production (`tsc -b && vite build`) |
+| `npm run preview` | Prévisualise la version de production |
+| `npm run lint` | Analyse le code (oxlint) |
+
+---
+
+## Ports
+
+| Service | Port |
+|---------|------|
+| Frontend (Vite) | 5173 |
+| Backend (Express) | 3000 |
+| MySQL | 3306 (sauf configuration locale différente) |
+| Apache / phpMyAdmin | 80 → `http://localhost/phpmyadmin/` |
+
+---
+
+## XAMPP et phpMyAdmin
+
+Le serveur de base de données utilisé est **MariaDB 10.4.32**, fourni avec **XAMPP**
+(utilisé comme MySQL). **phpMyAdmin** est l'interface web d'administration de la base.
+
+**Démarrer / arrêter** (au choix) :
+
+1. **Panneau de contrôle XAMPP** (`xampp-control.exe`) : boutons **Start/Stop** pour
+   **Apache** et **MySQL**.
+2. **Scripts** : `mysql_start.bat` / `mysql_stop.bat` et `apache_start.bat` /
+   `apache_stop.bat` (dans `C:\xampp`).
+
+**Consulter la base `wearly` depuis phpMyAdmin** :
+
+1. Démarrer Apache et MySQL.
+2. Ouvrir `http://localhost/phpmyadmin/` dans le navigateur.
+3. La connexion se fait automatiquement avec le compte `root` (mot de passe vide, défaut
+   XAMPP).
+4. Dans le panneau latéral gauche, cliquer sur la base **`wearly`** pour afficher ses
+   **10 tables** (`users`, `categories`, `brands`, `colors`, `clothes`,
+   `clothing_colors`, `outfits`, `outfit_clothes`, `avatars`, `body_measurements`).
+5. Cliquer sur une table pour voir ses données (onglet **Parcourir**), sa structure (onglet
+   **Structure**, avec clés primaires/étrangères et index) ou exécuter du SQL (onglet
+   **SQL**).
+
+> ⚠️ Les fonctionnalités avancées de phpMyAdmin (relations, concepteur, favoris,
+> historique) utilisent un compte de contrôle `pma` qui a été perdu lors de la réparation
+> de la table des utilisateurs (voir bilan de mission). La navigation et les requêtes SQL
+> restent pleinement fonctionnelles via `root`.
+
+---
+
+## Base de données
+
+### Modèle
+
+La base `wearly` contient **10 tables** :
+
+`users`, `categories`, `brands`, `colors`, `clothes`, `clothing_colors`, `outfits`,
+`outfit_clothes`, `avatars`, `body_measurements`.
+
+- `clothing_colors` et `outfit_clothes` sont des **tables de jointure** (relations
+  plusieurs-à-plusieurs).
+- Les scripts `database/schema.sql` (structure) et `database/seed.sql` (données de
+  démonstration) sont fournis et **ne doivent pas être modifiés silencieusement**.
+
+### Compte de démonstration
+
+Pas d'authentification pendant le cours : l'API utilise un compte de démonstration
+prédéfini (`demo`, `demo@example.com`) créé par `seed.sql`.
+
+### Adaptation de la collation (validée)
+
+Le schéma ciblait initialement MySQL 8.0.16+ avec la collation `utf8mb4_0900_ai_ci`.
+Comme le serveur local est **MariaDB 10.4.32**, la collation a été adaptée à
+**`utf8mb4_unicode_ci`** (équivalent compatible) dans `database/schema.sql`, après
+validation. C'est la **seule** modification apportée au schéma : les 10 tables, leurs
+colonnes, clés et relations sont inchangées.
+
+### Compte applicatif (droits limités)
+
+L'API **ne se connecte pas avec `root`**. Un compte dédié `wearly_app` a été créé avec des
+droits limités à la base `wearly` :
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE ON wearly.* TO 'wearly_app'@'localhost';
+```
+
+Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
+`backend/.env.example` documente les variables attendues.
+
+---
+
+## Documentation
+
+- **`docs/GLOSSAIRE.md`** — vocabulaire métier, technique et 3D du projet.
+- **`docs/USER_STORIES.md`** — user stories organisées par epic, avec priorités MoSCoW,
+  critères d'acceptation et version cible.
+
+---
+
+## Règles de travail
+
+- Ne jamais exposer les identifiants MySQL ni versionner les secrets.
+- Ne supprimer aucune base de données existante.
+- Ne pas pousser sur GitHub sans accord explicite.
+- Signaler toute incohérence avant de modifier la conception.

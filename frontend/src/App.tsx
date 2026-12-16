@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
+import type { ApiError } from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
 type HealthStatus = 'loading' | 'ok' | 'error'
+
+type HealthSuccess = { status: string; message: string }
 
 /** Page d'accueil : affiche l'état de la connexion API/MySQL (diagnostic). */
 function Home() {
@@ -12,13 +15,14 @@ function Home() {
 
   useEffect(() => {
     fetch(`${API_URL}/api/health`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((data) => {
+      .then(async (res) => {
+        const data = (await res.json()) as HealthSuccess | ApiError
+        if (!res.ok) {
+          const errorBody = data as ApiError
+          throw new Error(errorBody?.error?.message ?? `HTTP ${res.status}`)
+        }
         setStatus('ok')
-        setMessage(data.message ?? 'API OK')
+        setMessage((data as HealthSuccess).message ?? 'API OK')
       })
       .catch((err: unknown) => {
         setStatus('error')

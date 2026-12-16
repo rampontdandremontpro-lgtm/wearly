@@ -1,8 +1,20 @@
 # shared/types
 
-Dossier destiné aux **types TypeScript partagés** entre le frontend et le backend
-(interfaces des entités métier : vêtement, tenue, catégorie, marque, couleur, avatar,
-mensurations…).
+Types TypeScript partagés entre le frontend et le backend de Wearly.
 
-> À remplir lors de l'étape de développement métier. Le typage de référence a déjà été
-> réalisé dans les documents de conception du projet.
+Les types sont définis dans **`index.ts`** et exportés en camelCase (les colonnes SQL
+restent en snake_case ; la conversion est faite dans la couche `repositories` du backend).
+
+## Liste des types
+
+- `User`, `Category`, `Brand`, `Color`
+- `Clothing`, `Outfit`
+- `ClothingColor`, `OutfitClothing` (tables de jointure)
+- `ClothingWithColors`, `OutfitWithClothes` (entités enrichies)
+- `CreateClothing`, `UpdateClothing`, `CreateOutfit` (corps de requêtes)
+- `ApiError` (format d'erreur commun)
+
+## Consommation
+
+- **Backend** : `import type { … } from '../../../shared/types/index.js'`
+- **Frontend** : via `frontend/src/types.ts` qui ré-exporte `../../shared/types`.

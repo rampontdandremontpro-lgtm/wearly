@@ -37,21 +37,27 @@ wearly/
 │   └── src/
 │       ├── main.tsx     # Point d'entrée React (BrowserRouter)
 │       ├── App.tsx      # Routes et pages (squelette)
+│       ├── types.ts     # Ré-export des types partagés
 │       └── index.css    # Import Tailwind
 ├── backend/             # API Express (TypeScript, mode strict)
 │   └── src/
 │       ├── index.ts     # Démarrage du serveur
-│       ├── app.ts       # Application Express (CORS, JSON, routes)
-│       ├── config/db.ts # Pool de connexions MySQL (mysql2/promise)
-│       └── routes/health.ts # GET /api/health (SELECT 1)
+│       ├── app.ts       # Application Express (CORS, JSON, routes, erreurs)
+│       ├── config/      # env.ts (validation), constants.ts, db.ts (pool)
+│       ├── routes/      # Endpoints HTTP
+│       ├── controllers/ # Parsing requête / réponse HTTP
+│       ├── services/    # Règles métier + validation
+│       ├── repositories/# Requêtes SQL paramétrées
+│       └── middlewares/ # Gestion d'erreurs, 404, asyncHandler
 ├── database/
 │   ├── schema.sql       # Schéma MySQL (10 tables) — collation adaptée à MariaDB
 │   └── seed.sql         # Données de démonstration
 ├── shared/
-│   └── types/           # Types partagés (à venir)
+│   └── types/           # Types TypeScript partagés frontend/backend
 ├── docs/
 │   ├── GLOSSAIRE.md
-│   └── USER_STORIES.md
+│   ├── USER_STORIES.md
+│   └── API.md           # Documentation des routes de l'API
 ├── .gitignore
 └── README.md
 ```
@@ -255,6 +261,8 @@ Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
 - **`docs/GLOSSAIRE.md`** — vocabulaire métier, technique et 3D du projet.
 - **`docs/USER_STORIES.md`** — user stories organisées par epic, avec priorités MoSCoW,
   critères d'acceptation et version cible.
+- **`docs/API.md`** — documentation technique des routes implémentées (santé,
+  référentiels, CRUD des vêtements), format d'erreur et architecture backend.
 
 ---
 

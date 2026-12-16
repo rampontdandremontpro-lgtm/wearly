@@ -9,8 +9,8 @@ const router = Router()
  * La requête « SELECT 1 » est le test de connexion MySQL minimal.
  *
  * Réponses :
- *  - 200 OK      : la base répond.
- *  - 503 Service Unavailable : la base est indisponible.
+ *  - 200 OK                   : la base répond.
+ *  - 503 Service Unavailable  : la base est indisponible (format d'erreur commun).
  */
 router.get('/', async (_req, res) => {
   try {
@@ -18,7 +18,7 @@ router.get('/', async (_req, res) => {
     res.json({ status: 'ok', message: 'API et base de données opérationnelles' })
   } catch (err) {
     console.error('Échec de la connexion MySQL :', err)
-    res.status(503).json({ status: 'error', message: 'Base de données indisponible' })
+    res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Base de données indisponible' } })
   }
 })
 

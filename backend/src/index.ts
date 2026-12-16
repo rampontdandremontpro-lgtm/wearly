@@ -1,8 +1,9 @@
-import 'dotenv/config'
-import app from './app.js'
+import { loadConfig } from './config/env.js'
+import { createApp } from './app.js'
 
-const PORT = Number(process.env.PORT ?? 3000)
+const config = loadConfig()
+const app = createApp(config)
 
-app.listen(PORT, () => {
-  console.log(`API Wearly démarrée sur http://localhost:${PORT}`)
+app.listen(config.port, () => {
+  console.log(`API Wearly démarrée sur http://localhost:${config.port}`)
 })

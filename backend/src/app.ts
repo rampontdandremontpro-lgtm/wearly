@@ -6,6 +6,7 @@ import categoriesRouter from './routes/categories'
 import brandsRouter from './routes/brands'
 import colorsRouter from './routes/colors'
 import clothesRouter from './routes/clothes'
+import outfitsRouter from './routes/outfits.routes'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler'
 
 /**
@@ -28,6 +29,7 @@ export function createApp(config: AppConfig): Express {
   app.use('/api/brands', brandsRouter)
   app.use('/api/colors', colorsRouter)
   app.use('/api/clothes', clothesRouter)
+  app.use('/api/outfits', outfitsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

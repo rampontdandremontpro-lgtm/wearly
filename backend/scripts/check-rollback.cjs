@@ -1,6 +1,8 @@
-// Test d'ANNULATION RÉELLE d'une transaction : première écriture (INSERT vêtement)
-// réussie, puis seconde écriture en échec (couleur inexistante -> violation FK).
-// On vérifie qu'aucun vêtement résiduel ne subsiste après le rollback.
+// Test d'ANNULATION RÉELLE d'une transaction :
+//  1. vérifie la base réellement connectée (SELECT DATABASE()) ;
+//  2. première écriture (INSERT vêtement) — on confirme qu'elle est visible DANS la transaction ;
+//  3. seconde écriture en échec (couleur inexistante -> violation FK) ;
+//  4. on vérifie qu'aucun vêtement résiduel ne subsiste après le rollback.
 //
 // Usage (depuis backend/) : node scripts/check-rollback.cjs
 // ⚠️ Ce script ÉCRIT. PROTECTION : la base cible est codée en dur à `wearly_test`
@@ -39,26 +41,47 @@ async function main() {
   })
   await ds.initialize()
 
+  // 1. Vérification explicite de la base connectée.
+  const dbRows = await ds.query('SELECT DATABASE() AS db')
+  const connectedDb = dbRows[0] && dbRows[0].db
+  if (connectedDb !== TARGET_DB) {
+    console.error(`FAIL: base connectée inattendue (${connectedDb})`)
+    process.exit(1)
+  }
+  console.log(`OK  : base connectée vérifiée via SELECT DATABASE() = ${connectedDb}`)
+
+  let firstWriteConfirmed = false
   let failed = false
   try {
     await ds.transaction(async (manager) => {
       const res = await manager.getRepository(Clothing).insert({
         userId: 1, categoryId: 1, brandId: null, name: 'ROLLBACK TEST', imageUrl: '/images/r.jpg', size: null, isFavorite: false,
       })
-      // 2e écriture : couleur 999 inexistante -> violation de clé étrangère
-      await manager.getRepository(ClothingColor).insert({ clothingId: res.identifiers[0].id, colorId: 999 })
+      const id = res.identifiers[0].id
+
+      // Confirmation que la 1re écriture est visible DANS la transaction.
+      const inTx = await manager.getRepository(Clothing).countBy({ id })
+      if (inTx !== 1) throw new Error('1re écriture non visible dans la transaction')
+      firstWriteConfirmed = true
+
+      // 2e écriture : couleur 999 inexistante -> violation de clé étrangère.
+      await manager.getRepository(ClothingColor).insert({ clothingId: id, colorId: 999 })
     })
     console.error('FAIL: la transaction aurait dû échouer')
     failed = true
   } catch (e) {
-    console.log('OK  : transaction échouée comme prévu (rollback déclenché) —', e.message.split('\n')[0])
+    const expected = /foreign key constraint fails|ER_NO_REFERENCED_ROW/i.test(e.message)
+    console.log(expected ? 'OK  : 2e écriture a échoué (violation FK), rollback déclenché' : `OK  : échec (${e.message.split('\n')[0]})`)
   }
+
+  console.log(firstWriteConfirmed ? 'OK  : la 1re écriture a bien réussi avant l’échec attendu' : 'FAIL: 1re écriture non confirmée')
 
   const remaining = await ds.getRepository(Clothing).countBy({ name: 'ROLLBACK TEST' })
   const ok = remaining === 0
   console.log(ok ? 'OK  : aucun vêtement « ROLLBACK TEST » résiduel (annulation réelle)' : `FAIL: ${remaining} vêtement(s) résiduel(s)`)
+
   await ds.destroy()
-  process.exit(ok && !failed ? 0 : 1)
+  process.exit(ok && !failed && firstWriteConfirmed ? 0 : 1)
 }
 
 main().catch((e) => { console.error('FAIL:', e.message); process.exit(1) })

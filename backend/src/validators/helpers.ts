@@ -13,6 +13,9 @@ export const MAX_NAME_LENGTH = 100
 export const MAX_IMAGE_URL_LENGTH = 2048
 export const MAX_SIZE_LENGTH = 30
 
+/** Capacité de la colonne TEXT MySQL/MariaDB (65 535 octets, soit ≤ 16 383 caractères utf8mb4). */
+export const MAX_TEXT_BYTES = 65535
+
 /** Extensions d'image autorisées pour `imageUrl`. */
 export const ALLOWED_IMAGE_EXTENSIONS = /\.(jpe?g|png|gif|webp)$/i
 

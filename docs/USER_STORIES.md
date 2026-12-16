@@ -97,7 +97,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     marque (le cas échéant), sa taille et ses couleurs.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-04 — Consulter le détail d'un vêtement
 
@@ -110,7 +110,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     favori, image) s'affichent.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-05 — Ajouter un vêtement
 
@@ -126,7 +126,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* un message d'erreur m'indique le champ manquant et rien n'est enregistré.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-06 — Modifier un vêtement
 
@@ -138,7 +138,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* les nouvelles informations sont enregistrées en base et affichées.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-07 — Supprimer un vêtement
 
@@ -151,7 +151,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     contenaient sont mises à jour de façon cohérente (le vêtement en est retiré).
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-08 — Associer une catégorie, une marque et plusieurs couleurs à un vêtement
 
@@ -168,7 +168,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* un message m'invite à choisir au moins une couleur.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-09 — Utiliser les listes de référence (catégories, marques, couleurs)
 
@@ -181,7 +181,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     de sélection.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ---
 
@@ -200,7 +200,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* tous les vêtements sont à nouveau affichés.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-11 — Rechercher un vêtement par son nom
 
@@ -274,7 +274,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* un message m'indique qu'une tenue doit contenir au moins un vêtement.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-16 — Enregistrer une tenue
 
@@ -286,7 +286,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* la tenue est persistée en base et apparaît dans ma liste de tenues.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-17 — Consulter mes tenues enregistrées
 
@@ -299,7 +299,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     qui les composent.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-18 — Supprimer une tenue
 
@@ -312,7 +312,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     supprimés) et disparaît de la liste.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ### US-19 — Modifier une tenue
 
@@ -324,7 +324,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* les modifications sont enregistrées en base et affichées.
 - **Priorité** : Should
 - **Version** : V1
-- **Statut** : à faire
+- **Statut** : API faite · Frontend à faire
 
 ---
 

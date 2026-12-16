@@ -123,6 +123,70 @@ Tous les champs sont facultatifs. Exemple :
 - Si `colorIds` est fourni, les couleurs du vêtement sont **remplacées**.
 - `brandId: null` ou `size: null` efface la valeur correspondante.
 
+### Tenues
+
+| Méthode | Route | Description |
+|---------|-------|-------------|
+| GET | `/api/outfits` | Liste des tenues (triées par `createdAt` décroissant puis `id` décroissant) |
+| GET | `/api/outfits/:id` | Détail d'une tenue (vêtements + couleurs) |
+| POST | `/api/outfits` | Crée une tenue → `201` |
+| PATCH | `/api/outfits/:id` | Modifie partiellement une tenue |
+| DELETE | `/api/outfits/:id` | Supprime une tenue (les vêtements sont conservés) → `204` |
+
+Réponse `OutfitPresenter` :
+
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "name": "Look casual",
+  "description": "Une tenue pour tous les jours",
+  "createdAt": "2026-12-16T12:23:09.000Z",
+  "clothes": [
+    {
+      "id": 1,
+      "userId": 1,
+      "categoryId": 1,
+      "brandId": 1,
+      "name": "T-shirt blanc",
+      "imageUrl": "/images/tshirt.jpg",
+      "size": "M",
+      "isFavorite": true,
+      "colors": [{ "id": 1, "name": "Blanc", "hexCode": "#FFFFFF" }]
+    }
+  ]
+}
+```
+
+`clothes` est un tableau de `ClothingPresenter` (chaque vêtement contient son tableau
+`colors`).
+
+#### Corps de création (`POST`)
+
+```json
+{ "name": "Look casual", "description": "…", "clothingIds": [1, 2] }
+```
+
+- `name` obligatoire (≤ 100 caractères) ; `description` facultative et nullable ;
+- `clothingIds` : tableau **non vide** d'identifiants de vêtements, **sans doublon**, tous
+existants et appartenant au compte démo.
+
+#### Corps de modification (`PATCH`)
+
+Tous les champs sont facultatifs. Si `clothingIds` est fourni, les vêtements de la tenue
+sont **remplacés** ; `description: null` efface la description.
+
+#### Relations et concurrence
+
+- La tenue est reliée aux vêtements via la table de jointure `outfit_clothes`
+  (entités `Outfit` → `OutfitClothing` → `Clothing`).
+- Création, modification et suppression s'exécutent dans une **transaction** TypeORM,
+  précédée d'un **verrou pessimiste sur le propriétaire** (`lockOwner`), partagé avec le
+  dressing : une création/modification de tenue concurrente à une suppression de vêtement
+  ne peut jamais produire une tenue vide ou invalide.
+- Supprimer une tenue supprime ses associations (`ON DELETE CASCADE`) **sans** supprimer
+  les vêtements associés.
+
 ---
 
 ## Règles métier appliquées
@@ -137,6 +201,12 @@ Tous les champs sont facultatifs. Exemple :
 7. Suppression interdite si elle **viderait une tenue** (`409`), avec verrouillage
    transactionnel (`SELECT … FOR UPDATE`).
 8. Toutes les opérations sont limitées au **propriétaire** du dressing (`user_id = 1`).
+9. **Tenues** : nom obligatoire (≤ 100), description facultative/nullable, `clothingIds`
+   non vide et sans doublon ; tous les vêtements doivent exister et appartenir au compte
+   (`422` sinon) ; PATCH sans champ reconnu refusé (`400`).
+10. Toutes les mutations (vêtements **et** tenues) partagent le même **verrou pessimiste
+    sur le propriétaire**, garantissant l'absence de tenue vide ou invalide en cas de
+    concurrence.
 
 ---
 

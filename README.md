@@ -7,10 +7,9 @@ intelligentes.
 Projet de cours **TypeScript** sur deux jours. La V1 se concentre sur la gestion du
 dressing (vêtements, tenues, catégories, marques, couleurs) avec persistance **MySQL**.
 
-> ⚠️ **Périmètre de la première étape** : ce dépôt contient la documentation (glossaire,
-> user stories), la structure du projet (frontend, backend, database) et la configuration
-> de base (Express + TypeScript + MySQL, React + Vite + Tailwind + React Router). Les
-> fonctionnalités métier et les pages finales seront développées dans les étapes suivantes.
+> **État actuel** : l'API backend est fonctionnelle pour le **dressing** (vêtements,
+> catégories, marques, couleurs) et les **tenues** (CRUD complet), avec TypeORM + MariaDB.
+> Les pages finales du frontend et l'avatar restent à développer. Voir `docs/API.md`.
 
 ---
 

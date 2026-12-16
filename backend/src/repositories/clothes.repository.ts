@@ -1,30 +1,17 @@
 import type { EntityManager } from 'typeorm'
 import { requireDataSource } from '../config/data-source'
 import { DEMO_USER_ID } from '../config/constants'
-import { User } from '../entities/User'
 import { Clothing } from '../entities/Clothing'
 import { ClothingColor } from '../entities/ClothingColor'
 import { OutfitClothing } from '../entities/OutfitClothing'
 import type { ClothingPresenter, CreateClothingInput, UpdateClothingInput } from '../../../shared'
 import { toClothingPresenter } from '../mappers/clothing.mapper'
+import { lockOwner } from './locking'
 
 /** Résultat d'une suppression : succès ou raison de refus. */
 export type RemoveClothingResult =
   | { ok: true }
   | { ok: false; reason: 'not_found' | 'would_empty_outfit' }
-
-/**
- * Verrou transactionnel sur le propriétaire (ligne `users`).
- * Point de sérialisation commun à toutes les mutations du dressing.
- */
-async function lockOwner(manager: EntityManager, userId: number): Promise<void> {
-  await manager
-    .getRepository(User)
-    .createQueryBuilder('user')
-    .setLock('pessimistic_write')
-    .where('user.id = :userId', { userId })
-    .getOne()
-}
 
 /** Insère en bloc les associations vêtement ↔ couleurs. */
 async function insertColors(manager: EntityManager, clothingId: number, colorIds: number[]): Promise<void> {

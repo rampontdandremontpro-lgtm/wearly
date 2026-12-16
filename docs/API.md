@@ -146,8 +146,10 @@ Tous les champs sont facultatifs. Exemple :
 |--------|------|
 | `routes/` | Définit les endpoints (méthode + chemin) et délègue aux contrôleurs. |
 | `controllers/` | Parse la requête (paramètres, corps), appelle les services, formate la réponse HTTP. |
-| `services/` | Règles métier, validation à l'exécution, orchestration, gestion des transactions. |
-| `repositories/` | Accès aux données via TypeORM (Repository, QueryBuilder) ; conversion entité → DTO partagé. |
+| `services/` | Règles métier, orchestration, vérification des références. |
+| `repositories/` | Accès aux données via TypeORM (Repository, QueryBuilder, transactions). |
+| `mappers/` | Conversion entité TypeORM → Presenter/DTO partagé (dates, DECIMAL, relations). |
+| `validators/` | Validation à l'exécution des entrées HTTP (traitées comme `unknown`). |
 | `entities/` | Entités TypeORM : mapping des 10 tables (décorateurs `@Entity`, `@Column`, relations). |
 | `middlewares/` | Préoccupations transverses : gestion d'erreurs, 404, enveloppe des handlers async. |
 | `config/` | Configuration validée (`env.ts`), `data-source.ts` (TypeORM), constantes. |

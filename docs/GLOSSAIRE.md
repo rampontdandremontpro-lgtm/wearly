@@ -238,6 +238,39 @@ Fichier versionné décrivant une évolution du schéma, appliqué explicitement
 la **synchronisation** automatique, dangereuse en production.
 > *Wearly utilise `synchronize: false` ; le schéma reste géré par `database/schema.sql`.*
 
+### DTO (Data Transfer Object)
+Contrat de données partagé, indépendant de TypeORM, décrivant une entité du domaine en
+camelCase (`ClothingDto`, `OutfitDto`…).
+> *Les DTOs vivent dans `shared/dtos/` et sont la source de vérité des types.*
+
+### Input
+Type décrivant le **corps d'une requête** entrante, dérivé d'un DTO via `Omit`/`Partial`/
+`Pick` (`CreateClothingInput`, `UpdateClothingInput`…).
+
+### Presenter
+Type décrivant la **réponse** de l'API, sélectionnant explicitement les champs exposés
+(`ClothingPresenter`, `ColorPresenter`…).
+
+### Entity (entité)
+Classe TypeORM qui mappe une table (`backend/src/entities/`). Elle n'est **jamais**
+renvoyée telle quelle : un **mapper** la convertit en Presenter.
+
+### Mapper
+Fonction qui transforme une entité TypeORM en Presenter/DTO, en gérant relations, dates,
+booléens, DECIMAL et valeurs nullables.
+> *`toClothingPresenter` assemble le vêtement et son tableau `colors`.*
+
+### Validator
+Fonction qui valide une entrée HTTP (traitée comme `unknown`) **à l'exécution** : types,
+champs autorisés, longueurs, identifiants, doublons…
+> *Les types (`Omit`, `Partial`, `Pick`) ne suffisent pas : un JSON réseau est inconnu au runtime.*
+
+### Omit / Partial / Pick
+Utilitaires TypeScript qui **dérivent** un type d'un autre : `Omit<T, K>` retire des
+propriétés, `Partial<T>` les rend facultatives, `Pick<T, K>` n'en garde que certaines.
+> *`CreateClothingInput` utilise `Omit`, `UpdateClothingInput` = `Partial<…>`, les filtres
+> et aperçus utilisent `Pick`.*
+
 ---
 
 ## 3. Vocabulaire 3D

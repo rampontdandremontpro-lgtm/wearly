@@ -1,15 +1,12 @@
 import { requireDataSource } from '../config/data-source'
 import { Brand } from '../entities/Brand'
-import type { Brand as BrandDTO } from '../../../shared/types/index'
-
-function toDTO(brand: Brand): BrandDTO {
-  return { id: brand.id, name: brand.name }
-}
+import type { BrandPresenter } from '../../../shared'
+import { toBrandPresenter } from '../mappers/brand.mapper'
 
 /** Retourne toutes les marques, triées par nom. */
-export async function findAll(): Promise<BrandDTO[]> {
+export async function findAll(): Promise<BrandPresenter[]> {
   const brands = await requireDataSource().getRepository(Brand).find({ order: { name: 'ASC' } })
-  return brands.map(toDTO)
+  return brands.map(toBrandPresenter)
 }
 
 /** Indique si une marque existe. */

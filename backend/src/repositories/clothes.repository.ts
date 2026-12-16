@@ -5,7 +5,8 @@ import { User } from '../entities/User'
 import { Clothing } from '../entities/Clothing'
 import { ClothingColor } from '../entities/ClothingColor'
 import { OutfitClothing } from '../entities/OutfitClothing'
-import type { Color as ColorDTO, ClothingWithColors, CreateClothing, UpdateClothing } from '../../../shared/types/index'
+import type { ClothingPresenter, CreateClothingInput, UpdateClothingInput } from '../../../shared'
+import { toClothingPresenter } from '../mappers/clothing.mapper'
 
 /** Résultat d'une suppression : succès ou raison de refus. */
 export type RemoveClothingResult =
@@ -14,11 +15,7 @@ export type RemoveClothingResult =
 
 /**
  * Verrou transactionnel sur le propriétaire (ligne `users`).
- *
- * C'est le point de sérialisation commun à toutes les mutations du dressing :
- * toute opération d'écriture (vêtement, et plus tard tenue) commence par
- * verrouiller la ligne du compte de démonstration (`SELECT … FOR UPDATE`).
- * Cela garantit qu'aucune suppression concurrente ne puisse vider une tenue.
+ * Point de sérialisation commun à toutes les mutations du dressing.
  */
 async function lockOwner(manager: EntityManager, userId: number): Promise<void> {
   await manager
@@ -29,60 +26,39 @@ async function lockOwner(manager: EntityManager, userId: number): Promise<void> 
     .getOne()
 }
 
-/** Convertit une entité `Clothing` (et ses couleurs) en DTO partagé. */
-function toDTO(clothing: Clothing, colors: ColorDTO[]): ClothingWithColors {
-  return {
-    id: clothing.id,
-    userId: clothing.userId,
-    categoryId: clothing.categoryId,
-    brandId: clothing.brandId,
-    name: clothing.name,
-    imageUrl: clothing.imageUrl,
-    size: clothing.size,
-    isFavorite: clothing.isFavorite,
-    colors,
-  }
-}
-
-/** Extrait les couleurs d'un vêtement chargé via la relation `clothingColors.color`. */
-function colorsOf(clothing: Clothing): ColorDTO[] {
-  return clothing.clothingColors
-    .map((cc) => ({ id: cc.color.id, name: cc.color.name, hexCode: cc.color.hexCode }))
-    .sort((a, b) => a.name.localeCompare(b.name))
-}
-
 /** Insère en bloc les associations vêtement ↔ couleurs. */
 async function insertColors(manager: EntityManager, clothingId: number, colorIds: number[]): Promise<void> {
   await manager.getRepository(ClothingColor).insert(colorIds.map((colorId) => ({ clothingId, colorId })))
 }
 
 /** Liste les vêtements du compte de démonstration (filtre optionnel par catégorie). */
-export async function findAll(categoryId?: number): Promise<ClothingWithColors[]> {
+export async function findAll(categoryId?: number): Promise<ClothingPresenter[]> {
   const clothings = await requireDataSource().getRepository(Clothing).find({
     where: { userId: DEMO_USER_ID, ...(categoryId !== undefined ? { categoryId } : {}) },
     relations: { clothingColors: { color: true } },
     order: { id: 'DESC' },
   })
-  return clothings.map((c) => toDTO(c, colorsOf(c)))
+  return clothings.map(toClothingPresenter)
 }
 
 /** Retourne un vêtement (avec ses couleurs) ou `null` s'il n'existe pas. */
-export async function findById(id: number): Promise<ClothingWithColors | null> {
+export async function findById(id: number): Promise<ClothingPresenter | null> {
   const clothing = await requireDataSource().getRepository(Clothing).findOne({
     where: { id, userId: DEMO_USER_ID },
     relations: { clothingColors: { color: true } },
   })
   if (!clothing) return null
-  return toDTO(clothing, colorsOf(clothing))
+  return toClothingPresenter(clothing)
 }
 
 /** Crée un vêtement et ses couleurs dans une transaction. Retourne l'identifiant. */
-export async function create(data: CreateClothing, userId: number): Promise<number> {
+export async function create(data: CreateClothingInput, userId: number): Promise<number> {
   return requireDataSource().transaction(async (manager) => {
     await lockOwner(manager, userId)
 
-    const saved = await manager.getRepository(Clothing).save(
-      manager.getRepository(Clothing).create({
+    const clothingRepo = manager.getRepository(Clothing)
+    const saved = await clothingRepo.save(
+      clothingRepo.create({
         userId,
         categoryId: data.categoryId,
         brandId: data.brandId ?? null,
@@ -102,7 +78,7 @@ export async function create(data: CreateClothing, userId: number): Promise<numb
  * Modifie partiellement un vêtement (et remplace ses couleurs si `colorIds`).
  * Retourne `false` si le vêtement n'existe pas (ou n'appartient pas au compte).
  */
-export async function update(id: number, data: UpdateClothing, userId: number): Promise<boolean> {
+export async function update(id: number, data: UpdateClothingInput, userId: number): Promise<boolean> {
   return requireDataSource().transaction(async (manager) => {
     await lockOwner(manager, userId)
 
@@ -151,8 +127,7 @@ export async function remove(id: number, userId: number): Promise<RemoveClothing
     })
     if (!existing) return { ok: false, reason: 'not_found' }
 
-    // Détecte les tenues qui ne contiendraient plus qu'aucun vêtement.
-    // Self-join : oc1 = liens de CE vêtement, oc2 = tous les liens des tenues concernées.
+    // Détecte les tenues qui ne contiendraient plus qu'aucun vêtement (self-join).
     const wouldEmpty = await manager
       .createQueryBuilder()
       .select('oc2.outfit_id', 'outfitId')

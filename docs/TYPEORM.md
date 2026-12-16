@@ -385,18 +385,19 @@ manager.getRepository(ClothingColor).insert(colorIds.map((colorId) => ({ clothin
 
 ---
 
-## 15. Entité TypeORM vs interface TypeScript partagée
+## 15. Entité TypeORM vs contrats partagés (DTO/Presenter)
 
-| | Entité TypeORM (`entities/`) | Interface partagée (`shared/types/`) |
+| | Entité TypeORM (`entities/`) | DTO / Presenter partagés (`shared/`) |
 |---|---|---|
-| Rôle | Mapping vers la base (tables, colonnes, relations) | Contrat d'API entre backend et frontend |
+| Rôle | Mapping vers la base (tables, colonnes, relations) | Contrat de données/API entre backend et frontend |
 | Décorateurs | Oui (`@Entity`, `@Column`…) | Non |
-| Fichiers | `backend/src/entities/*.ts` | `shared/types/index.ts` |
+| Fichiers | `backend/src/entities/*.ts` | `shared/dtos/*`, `shared/presenters/*` |
 | Usage | Côté backend uniquement | Côté backend **et** frontend |
-| Exposition HTTP | **Jamais** directement | Oui (réponses JSON) |
+| Exposition HTTP | **Jamais** directement | Oui (via les Presenters) |
 
-Règle : les repositories **convertissent** les entités en interfaces partagées (DTO) avant
-de les renvoyer, et TypeORM n'est **jamais importé dans le frontend**.
+Règle : les **mappers** (`backend/src/mappers/`) convertissent les entités en
+DTOs/Presenters partagés avant de les renvoyer, et TypeORM n'est **jamais importé dans
+le frontend**. Voir aussi `docs/TYPESCRIPT.md`.
 
 ---
 

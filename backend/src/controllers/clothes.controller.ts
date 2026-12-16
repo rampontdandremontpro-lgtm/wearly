@@ -1,27 +1,12 @@
 import type { Request, Response } from 'express'
 import * as clothesService from '../services/clothes.service'
-import { badRequest } from '../middlewares/AppError'
-
-/** Extrait et valide un identifiant de paramètre d'URL (entier positif). */
-function parseIdParam(raw: string): number {
-  const id = Number(raw)
-  if (!Number.isInteger(id) || id <= 0) {
-    throw badRequest('L\u2019identifiant doit être un entier positif.')
-  }
-  return id
-}
+import { parseIdParam } from '../validators/helpers'
+import { parseClothingFilterInput } from '../validators/clothing.validator'
 
 /** GET /api/clothes — liste des vêtements (filtre optionnel `categoryId`). */
 export async function listClothes(req: Request, res: Response): Promise<void> {
-  let categoryId: number | undefined
-  if (req.query.categoryId !== undefined) {
-    const value = Number(req.query.categoryId)
-    if (!Number.isInteger(value) || value <= 0) {
-      throw badRequest('Le paramètre « categoryId » doit être un entier positif.')
-    }
-    categoryId = value
-  }
-  const clothes = await clothesService.list(categoryId)
+  const filter = parseClothingFilterInput(req.query as Record<string, unknown>)
+  const clothes = await clothesService.list(filter.categoryId)
   res.json(clothes)
 }
 

@@ -1,15 +1,12 @@
 import { requireDataSource } from '../config/data-source'
 import { Category } from '../entities/Category'
-import type { Category as CategoryDTO } from '../../../shared/types/index'
-
-function toDTO(category: Category): CategoryDTO {
-  return { id: category.id, name: category.name }
-}
+import type { CategoryPresenter } from '../../../shared'
+import { toCategoryPresenter } from '../mappers/category.mapper'
 
 /** Retourne toutes les catégories, triées par nom. */
-export async function findAll(): Promise<CategoryDTO[]> {
+export async function findAll(): Promise<CategoryPresenter[]> {
   const categories = await requireDataSource().getRepository(Category).find({ order: { name: 'ASC' } })
-  return categories.map(toDTO)
+  return categories.map(toCategoryPresenter)
 }
 
 /** Indique si une catégorie existe. */

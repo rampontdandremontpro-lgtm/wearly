@@ -47,18 +47,26 @@ wearly/
 │       ├── entities/    # 10 entités TypeORM (mapping des tables)
 │       ├── routes/      # Endpoints HTTP
 │       ├── controllers/ # Parsing requête / réponse HTTP
-│       ├── services/    # Règles métier + validation
+│       ├── services/    # Règles métier + orchestration
 │       ├── repositories/# Accès données via TypeORM (Repository/QueryBuilder)
+│       ├── mappers/     # Entités TypeORM → Presenters/DTOs
+│       ├── validators/  # Validation à l'exécution des entrées (unknown)
 │       └── middlewares/ # Gestion d'erreurs, 404, asyncHandler
 ├── database/
 │   ├── schema.sql       # Schéma MySQL (10 tables) — collation adaptée à MariaDB
 │   └── seed.sql         # Données de démonstration
-├── shared/
-│   └── types/           # Types TypeScript partagés frontend/backend
+├── shared/              # Module partagé (100 % types, frontend + backend)
+│   ├── dtos/            # Contrats de données (ClothingDto, OutfitDto…)
+│   ├── inputs/          # Corps des requêtes (Omit / Partial / Pick)
+│   ├── presenters/      # Contrats de sortie de l'API
+│   ├── types/           # Types communs (ApiError)
+│   └── index.ts         # Point d'entrée (barrel)
 ├── docs/
 │   ├── GLOSSAIRE.md
 │   ├── USER_STORIES.md
-│   └── API.md           # Documentation des routes de l'API
+│   ├── API.md           # Documentation des routes de l'API
+│   ├── TYPEORM.md       # Présentation pédagogique de TypeORM
+│   └── TYPESCRIPT.md    # Présentation pédagogique de TypeScript
 ├── .gitignore
 └── README.md
 ```
@@ -161,6 +169,13 @@ curl http://localhost:3000/api/health
 | `npm run build` | Compile TypeScript vers `dist/` (après nettoyage) |
 | `npm start` | Lance la version compilée (`node dist/backend/src/index.js`) |
 | `npm run typecheck` | Vérifie les types sans émettre de fichiers (`tsc --noEmit`) |
+
+Scripts de **vérification** (après `npm run build`) :
+
+```bash
+node scripts/check-readonly.cjs   # lecture seule : mappers, DECIMAL finis, dates ISO
+node scripts/check-rollback.cjs   # écriture (wearly_test uniquement) : annulation de transaction
+```
 
 ### Frontend
 
@@ -266,6 +281,8 @@ Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
   référentiels, CRUD des vêtements), format d'erreur et architecture backend.
 - **`docs/TYPEORM.md`** — présentation pédagogique de TypeORM (ORM, entités,
   décorateurs, relations, Repository, transactions, verrouillage, migrations…).
+- **`docs/TYPESCRIPT.md`** — présentation pédagogique de TypeScript (Omit/Partial/Pick,
+  DTOs, Inputs, Presenters, Entities, Mappers, Validators, module partagé…).
 
 ---
 

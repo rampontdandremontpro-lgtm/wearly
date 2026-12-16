@@ -2,10 +2,11 @@
   "name": "backend",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "description": "API Wearly — Express + TypeScript + MySQL",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "npm run build && concurrently -k -n tsc,node \"tsc --watch --preserveWatchOutput\" \"node --watch dist/backend/src/index.js\"",
+    "dev:tsc": "tsc --watch --preserveWatchOutput",
+    "dev:node": "node --watch dist/backend/src/index.js",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc",
     "start": "node dist/backend/src/index.js",
@@ -15,13 +16,15 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^4.22.3",
-    "mysql2": "^3.27.0"
+    "mysql2": "^3.27.0",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.25",
     "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
+    "concurrently": "^10.1.0",
     "typescript": "~5.9.3"
   }
 }

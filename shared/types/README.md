@@ -16,5 +16,12 @@ restent en snake_case ; la conversion est faite dans la couche `repositories` du
 
 ## Consommation
 
-- **Backend** : `import type { … } from '../../../shared/types/index.js'`
+- **Backend** : `import type { … } from '../../../shared/types'`
 - **Frontend** : via `frontend/src/types.ts` qui ré-exporte `../../shared/types`.
+
+## À ne pas confondre
+
+Ces interfaces sont des **contrats d'API** (forme des réponses JSON), distinctes des
+**entités TypeORM** (`backend/src/entities/`) qui mappent les tables et ne sont jamais
+exposées dans les réponses HTTP. Voir `docs/TYPEORM.md`, section « Entité TypeORM vs
+interface TypeScript partagée ».

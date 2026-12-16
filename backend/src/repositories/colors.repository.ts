@@ -1,29 +1,24 @@
-import type { RowDataPacket } from 'mysql2'
-import pool from '../config/db.js'
-import type { Color } from '../../../shared/types/index.js'
+import { In } from 'typeorm'
+import { requireDataSource } from '../config/data-source'
+import { Color } from '../entities/Color'
+import type { Color as ColorDTO } from '../../../shared/types/index'
 
-interface ColorRow extends RowDataPacket {
-  id: number
-  name: string
-  hex_code: string
+function toDTO(color: Color): ColorDTO {
+  return { id: color.id, name: color.name, hexCode: color.hexCode }
 }
 
 /** Retourne toutes les couleurs, triées par nom. */
-export async function findAll(): Promise<Color[]> {
-  const [rows] = await pool.query<ColorRow[]>('SELECT id, name, hex_code FROM colors ORDER BY name')
-  return rows.map((row) => ({ id: row.id, name: row.name, hexCode: row.hex_code }))
+export async function findAll(): Promise<ColorDTO[]> {
+  const colors = await requireDataSource().getRepository(Color).find({ order: { name: 'ASC' } })
+  return colors.map(toDTO)
 }
 
 /**
  * Retourne, parmi les identifiants fournis, ceux qui existent en base.
- * Permet de vérifier l'existence d'une liste de couleurs sans N requêtes.
+ * Utilise l'opérateur `In` du QueryBuilder/Repository de TypeORM.
  */
 export async function findExisting(ids: number[]): Promise<number[]> {
   if (ids.length === 0) return []
-  const placeholders = ids.map(() => '?').join(', ')
-  const [rows] = await pool.query<Array<RowDataPacket & { id: number }>>(
-    `SELECT id FROM colors WHERE id IN (${placeholders})`,
-    ids,
-  )
-  return rows.map((row) => row.id)
+  const colors = await requireDataSource().getRepository(Color).find({ where: { id: In(ids) } })
+  return colors.map((color) => color.id)
 }

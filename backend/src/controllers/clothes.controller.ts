@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express'
-import * as clothesService from '../services/clothes.service.js'
-import { badRequest } from '../middlewares/AppError.js'
+import * as clothesService from '../services/clothes.service'
+import { badRequest } from '../middlewares/AppError'
 
 /** Extrait et valide un identifiant de paramètre d'URL (entier positif). */
 function parseIdParam(raw: string): number {

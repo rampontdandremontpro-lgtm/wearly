@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express'
-import { AppError } from './AppError.js'
+import { AppError } from './AppError'
 
 /** Codes d'erreur réseau/MySQL indiquant une base de données indisponible. */
 const DB_UNAVAILABLE_CODES = new Set([
@@ -14,7 +14,9 @@ const DB_UNAVAILABLE_CODES = new Set([
 function isDatabaseUnavailable(err: unknown): boolean {
   if (!(err instanceof Error)) return false
   const code = (err as Error & { code?: unknown }).code
-  return typeof code === 'string' && DB_UNAVAILABLE_CODES.has(code)
+  if (typeof code === 'string' && DB_UNAVAILABLE_CODES.has(code)) return true
+  // Erreurs TypeORM lorsque le DataSource n'est pas (encore) connecté.
+  return /not (yet )?(initialized|established)|connection .* not found|cannot execute operation/i.test(err.message)
 }
 
 /** Réponse 404 uniforme pour toute route inconnue. */

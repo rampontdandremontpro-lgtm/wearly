@@ -186,6 +186,58 @@ Requête SQL minimale qui renvoie `1`. Elle sert de **test de connexion** : si e
 le serveur et la base de données communiquent correctement.
 > *L'endpoint `/api/health` exécute `SELECT 1` pour vérifier MySQL.*
 
+### ORM (Object-Relational Mapping)
+Couche logicielle qui fait le lien entre les **objets** du code (classes TypeScript) et les
+**tables** de la base relationnelle. Elle évite d'écrire du SQL à la main.
+> *Wearly utilise TypeORM comme ORM : on manipule `Clothing` au lieu d'écrire `SELECT …`.*
+
+### TypeORM
+ORM TypeScript/JavaScript utilisé dans Wearly. Il s'appuie sur des **décorateurs**
+(`@Entity`, `@Column`, `@ManyToOne`…) et le pilote `mysql2` pour dialoguer avec MariaDB.
+
+### Entité (TypeORM)
+Classe TypeScript associée à une table via `@Entity('nom_table')`. Chaque propriété
+correspond à une colonne (`@Column`).
+> *Exemple : la classe `Clothing` mappe la table `clothes`.*
+
+### DataSource
+Objet central de TypeORM représentant **une connexion à une base** : configuration
+(type, hôte, identifiants) + liste des entités.
+> *`backend/src/config/data-source.ts` définit le `DataSource` `mariadb` de Wearly.*
+
+### Repository
+Objet qui regroupe les opérations de lecture/écriture pour **une entité**
+(`find`, `save`, `update`, `delete`…).
+> *`clothes.repository.ts` fournit `findAll`, `findById`, `create`, `update`, `remove`.*
+
+### EntityManager
+« Super-repository » donnant accès à toutes les entités. Utilisé dans les **transactions**,
+où toutes les écritures doivent passer par le même manager.
+
+### QueryBuilder
+API de TypeORM pour construire des requêtes complexes de façon programmatique
+(joins, group by, verrouillage).
+> *Utilisé pour détecter les tenues qui deviendraient vides lors d'une suppression.*
+
+### Décorateur (TypeScript)
+Fonction préfixée `@` appliquée à une classe/propriété pour y attacher des **métadonnées**.
+TypeORM les lit pour construire le mapping objet ↔ table.
+
+### Transaction
+Ensemble d'écritures exécutées de façon **atomique** : tout réussit, ou tout est annulé
+(rollback).
+> *La création d'un vêtement et l'insertion de ses couleurs forment une transaction.*
+
+### Verrouillage pessimiste
+Mécanisme (`SELECT … FOR UPDATE`) qui pose un verrou sur une ligne pendant une
+transaction pour empêcher des modifications concurrentes.
+> *Wearly verrouille la ligne du propriétaire pour sérialiser les mutations du dressing.*
+
+### Migration
+Fichier versionné décrivant une évolution du schéma, appliqué explicitement. Préférée à
+la **synchronisation** automatique, dangereuse en production.
+> *Wearly utilise `synchronize: false` ; le schéma reste géré par `database/schema.sql`.*
+
 ---
 
 ## 3. Vocabulaire 3D

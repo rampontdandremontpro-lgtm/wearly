@@ -19,8 +19,8 @@ dressing (vêtements, tenues, catégories, marques, couleurs) avec persistance *
 | Couche | Technologies |
 |--------|--------------|
 | Frontend | React, TypeScript, Vite, Tailwind CSS, React Router |
-| Backend | Node.js, Express, TypeScript, mysql2, dotenv, cors, tsx |
-| Base de données | MySQL (via XAMPP/MariaDB local) — **pas d'ORM, pas de SQLite** |
+| Backend | Node.js, Express, TypeScript, **TypeORM**, mysql2 (pilote), dotenv, cors |
+| Base de données | MySQL (via XAMPP/MariaDB local) — **pas de SQLite, pas de Prisma** |
 | Gestionnaire de paquets | npm |
 | Versionnement | Git / GitHub |
 
@@ -39,15 +39,16 @@ wearly/
 │       ├── App.tsx      # Routes et pages (squelette)
 │       ├── types.ts     # Ré-export des types partagés
 │       └── index.css    # Import Tailwind
-├── backend/             # API Express (TypeScript, mode strict)
+├── backend/             # API Express (TypeScript, mode strict, CommonJS)
 │   └── src/
-│       ├── index.ts     # Démarrage du serveur
+│       ├── index.ts     # Démarrage du serveur + init DataSource
 │       ├── app.ts       # Application Express (CORS, JSON, routes, erreurs)
-│       ├── config/      # env.ts (validation), constants.ts, db.ts (pool)
+│       ├── config/      # env.ts (validation), data-source.ts (TypeORM), constants.ts
+│       ├── entities/    # 10 entités TypeORM (mapping des tables)
 │       ├── routes/      # Endpoints HTTP
 │       ├── controllers/ # Parsing requête / réponse HTTP
 │       ├── services/    # Règles métier + validation
-│       ├── repositories/# Requêtes SQL paramétrées
+│       ├── repositories/# Accès données via TypeORM (Repository/QueryBuilder)
 │       └── middlewares/ # Gestion d'erreurs, 404, asyncHandler
 ├── database/
 │   ├── schema.sql       # Schéma MySQL (10 tables) — collation adaptée à MariaDB
@@ -156,9 +157,9 @@ curl http://localhost:3000/api/health
 
 | Commande | Description |
 |----------|-------------|
-| `npm run dev` | Lance le serveur en mode développement (tsx watch, rechargement auto) |
-| `npm run build` | Compile TypeScript vers `dist/` |
-| `npm start` | Lance la version compilée (`node dist/index.js`) |
+| `npm run dev` | Mode développement : compilation `tsc --watch` + exécution `node --watch` |
+| `npm run build` | Compile TypeScript vers `dist/` (après nettoyage) |
+| `npm start` | Lance la version compilée (`node dist/backend/src/index.js`) |
 | `npm run typecheck` | Vérifie les types sans émettre de fichiers (`tsc --noEmit`) |
 
 ### Frontend
@@ -263,6 +264,8 @@ Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
   critères d'acceptation et version cible.
 - **`docs/API.md`** — documentation technique des routes implémentées (santé,
   référentiels, CRUD des vêtements), format d'erreur et architecture backend.
+- **`docs/TYPEORM.md`** — présentation pédagogique de TypeORM (ORM, entités,
+  décorateurs, relations, Repository, transactions, verrouillage, migrations…).
 
 ---
 

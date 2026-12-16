@@ -1,20 +1,18 @@
-import type { RowDataPacket } from 'mysql2'
-import pool from '../config/db.js'
-import type { Brand } from '../../../shared/types/index.js'
+import { requireDataSource } from '../config/data-source'
+import { Brand } from '../entities/Brand'
+import type { Brand as BrandDTO } from '../../../shared/types/index'
 
-interface BrandRow extends RowDataPacket {
-  id: number
-  name: string
+function toDTO(brand: Brand): BrandDTO {
+  return { id: brand.id, name: brand.name }
 }
 
 /** Retourne toutes les marques, triées par nom. */
-export async function findAll(): Promise<Brand[]> {
-  const [rows] = await pool.query<BrandRow[]>('SELECT id, name FROM brands ORDER BY name')
-  return rows.map((row) => ({ id: row.id, name: row.name }))
+export async function findAll(): Promise<BrandDTO[]> {
+  const brands = await requireDataSource().getRepository(Brand).find({ order: { name: 'ASC' } })
+  return brands.map(toDTO)
 }
 
 /** Indique si une marque existe. */
 export async function exists(id: number): Promise<boolean> {
-  const [rows] = await pool.query<RowDataPacket[]>('SELECT 1 FROM brands WHERE id = ? LIMIT 1', [id])
-  return rows.length > 0
+  return (await requireDataSource().getRepository(Brand).countBy({ id })) > 0
 }

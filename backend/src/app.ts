@@ -1,12 +1,12 @@
 import cors from 'cors'
 import express, { type Express } from 'express'
-import type { AppConfig } from './config/env.js'
-import healthRouter from './routes/health.js'
-import categoriesRouter from './routes/categories.js'
-import brandsRouter from './routes/brands.js'
-import colorsRouter from './routes/colors.js'
-import clothesRouter from './routes/clothes.js'
-import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js'
+import type { AppConfig } from './config/env'
+import healthRouter from './routes/health'
+import categoriesRouter from './routes/categories'
+import brandsRouter from './routes/brands'
+import colorsRouter from './routes/colors'
+import clothesRouter from './routes/clothes'
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler'
 
 /**
  * Construit l'application Express.

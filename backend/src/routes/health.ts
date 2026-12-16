@@ -1,20 +1,23 @@
 import { Router } from 'express'
-import pool from '../config/db.js'
+import { AppDataSource } from '../config/data-source'
 
 const router = Router()
 
 /**
  * GET /api/health
  * Vérifie que l'API est démarrée et que la base de données répond.
- * La requête « SELECT 1 » est le test de connexion MySQL minimal.
  *
  * Réponses :
- *  - 200 OK                   : la base répond.
- *  - 503 Service Unavailable  : la base est indisponible (format d'erreur commun).
+ *  - 200 OK                   : la base répond (SELECT 1 via le DataSource).
+ *  - 503 Service Unavailable  : base non initialisée ou indisponible.
  */
 router.get('/', async (_req, res) => {
   try {
-    await pool.query('SELECT 1')
+    if (!AppDataSource.isInitialized) {
+      res.status(503).json({ error: { code: 'DATABASE_UNAVAILABLE', message: 'Base de données indisponible' } })
+      return
+    }
+    await AppDataSource.query('SELECT 1')
     res.json({ status: 'ok', message: 'API et base de données opérationnelles' })
   } catch (err) {
     console.error('Échec de la connexion MySQL :', err)

@@ -147,12 +147,16 @@ Tous les champs sont facultatifs. Exemple :
 | `routes/` | Définit les endpoints (méthode + chemin) et délègue aux contrôleurs. |
 | `controllers/` | Parse la requête (paramètres, corps), appelle les services, formate la réponse HTTP. |
 | `services/` | Règles métier, validation à l'exécution, orchestration, gestion des transactions. |
-| `repositories/` | Requêtes SQL paramétrées ; conversion snake_case → camelCase. |
+| `repositories/` | Accès aux données via TypeORM (Repository, QueryBuilder) ; conversion entité → DTO partagé. |
+| `entities/` | Entités TypeORM : mapping des 10 tables (décorateurs `@Entity`, `@Column`, relations). |
 | `middlewares/` | Préoccupations transverses : gestion d'erreurs, 404, enveloppe des handlers async. |
-| `config/` | Configuration validée (`env.ts`), constantes, pool MySQL (`db.ts`). |
+| `config/` | Configuration validée (`env.ts`), `data-source.ts` (TypeORM), constantes. |
 
 Les référentiels en lecture seule (`categories`, `brands`, `colors`) n'ont **pas de
 couche service** : ils n'embarquent aucune règle métier (contrôleur → repository direct).
+
+Les entités TypeORM ne sont **jamais exposées** dans les réponses HTTP : les
+repositories les convertissent en interfaces partagées (`shared/types`).
 
 ---
 

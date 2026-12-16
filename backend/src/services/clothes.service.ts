@@ -1,25 +1,40 @@
-import type { ClothingWithColors, CreateClothing, UpdateClothing } from '../../../shared/types/index.js'
-import { DEMO_USER_ID } from '../config/constants.js'
-import { badRequest, conflict, notFound, unprocessable } from '../middlewares/AppError.js'
-import * as categoriesRepository from '../repositories/categories.repository.js'
-import * as brandsRepository from '../repositories/brands.repository.js'
-import * as colorsRepository from '../repositories/colors.repository.js'
-import * as clothesRepository from '../repositories/clothes.repository.js'
+import type { ClothingWithColors, CreateClothing, UpdateClothing } from '../../../shared/types/index'
+import { DEMO_USER_ID } from '../config/constants'
+import { badRequest, conflict, notFound, unprocessable } from '../middlewares/AppError'
+import * as categoriesRepository from '../repositories/categories.repository'
+import * as brandsRepository from '../repositories/brands.repository'
+import * as colorsRepository from '../repositories/colors.repository'
+import * as clothesRepository from '../repositories/clothes.repository'
 
 // ---------------------------------------------------------------------------
 // Validation à l'exécution (TypeScript ne suffit pas : les données arrivent
 // du réseau sous forme JSON non typé).
 // ---------------------------------------------------------------------------
 
+/** Longueurs maximales alignées sur le schéma SQL (VARCHAR). */
+const MAX_NAME_LENGTH = 100
+const MAX_IMAGE_URL_LENGTH = 2048
+const MAX_SIZE_LENGTH = 30
+
+/** Extensions d'image autorisées pour `imageUrl`. */
+const ALLOWED_IMAGE_EXTENSIONS = /\.(jpe?g|png|gif|webp)$/i
+
+/** Champs reconnus pour la modification partielle d'un vêtement. */
+const CLOTHING_FIELDS = new Set(['name', 'categoryId', 'brandId', 'imageUrl', 'size', 'isFavorite', 'colorIds'])
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function requireNonEmptyString(value: unknown, field: string): string {
+function requireNonEmptyString(value: unknown, field: string, maxLength?: number): string {
   if (typeof value !== 'string' || value.trim() === '') {
     throw badRequest(`Le champ « ${field} » est obligatoire et doit être une chaîne non vide.`)
   }
-  return value.trim()
+  const trimmed = value.trim()
+  if (maxLength !== undefined && trimmed.length > maxLength) {
+    throw badRequest(`Le champ « ${field} » dépasse ${maxLength} caractères.`)
+  }
+  return trimmed
 }
 
 function parsePositiveInt(value: unknown, field: string): number {
@@ -42,13 +57,29 @@ function parseColorIds(value: unknown): number[] {
   return ids
 }
 
+function validateImageUrl(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw badRequest('Le champ « imageUrl » est obligatoire et doit être une chaîne non vide.')
+  }
+  const url = value.trim()
+  if (url.length > MAX_IMAGE_URL_LENGTH) {
+    throw badRequest(`Le champ « imageUrl » dépasse ${MAX_IMAGE_URL_LENGTH} caractères.`)
+  }
+  if (url.startsWith('data:image/')) return url
+  const path = url.split(/[?#]/)[0]
+  if (!ALLOWED_IMAGE_EXTENSIONS.test(path)) {
+    throw badRequest('Le champ « imageUrl » doit pointer vers une image (jpg, jpeg, png, gif, webp).')
+  }
+  return url
+}
+
 /** Valide et transforme le corps d'une création de vêtement. */
 function parseCreateClothing(body: unknown): CreateClothing {
   if (!isRecord(body)) throw badRequest('Le corps de la requête doit être un objet JSON.')
 
-  const name = requireNonEmptyString(body.name, 'name')
+  const name = requireNonEmptyString(body.name, 'name', MAX_NAME_LENGTH)
   const categoryId = parsePositiveInt(body.categoryId, 'categoryId')
-  const imageUrl = requireNonEmptyString(body.imageUrl, 'imageUrl')
+  const imageUrl = validateImageUrl(body.imageUrl)
   const colorIds = parseColorIds(body.colorIds)
 
   let brandId: number | null = null
@@ -58,8 +89,7 @@ function parseCreateClothing(body: unknown): CreateClothing {
 
   let size: string | null = null
   if (body.size !== undefined && body.size !== null) {
-    if (typeof body.size !== 'string') throw badRequest('Le champ « size » doit être une chaîne.')
-    size = body.size
+    size = requireNonEmptyString(body.size, 'size', MAX_SIZE_LENGTH)
   }
 
   let isFavorite: boolean | undefined
@@ -82,13 +112,18 @@ function parseCreateClothing(body: unknown): CreateClothing {
 /** Valide et transforme le corps d'une modification partielle de vêtement. */
 function parseUpdateClothing(body: unknown): UpdateClothing {
   if (!isRecord(body)) throw badRequest('Le corps de la requête doit être un objet JSON.')
-  if (Object.keys(body).length === 0) throw badRequest('Le corps de la requête ne doit pas être vide.')
+
+  const keys = Object.keys(body)
+  if (keys.length === 0) throw badRequest('Le corps de la requête ne doit pas être vide.')
+  if (!keys.some((key) => CLOTHING_FIELDS.has(key))) {
+    throw badRequest('Aucun champ reconnu dans la requête.')
+  }
 
   const data: UpdateClothing = {}
 
-  if (body.name !== undefined) data.name = requireNonEmptyString(body.name, 'name')
+  if (body.name !== undefined) data.name = requireNonEmptyString(body.name, 'name', MAX_NAME_LENGTH)
   if (body.categoryId !== undefined) data.categoryId = parsePositiveInt(body.categoryId, 'categoryId')
-  if (body.imageUrl !== undefined) data.imageUrl = requireNonEmptyString(body.imageUrl, 'imageUrl')
+  if (body.imageUrl !== undefined) data.imageUrl = validateImageUrl(body.imageUrl)
   if (body.colorIds !== undefined) data.colorIds = parseColorIds(body.colorIds)
 
   if (body.brandId !== undefined) {
@@ -97,6 +132,9 @@ function parseUpdateClothing(body: unknown): UpdateClothing {
   if (body.size !== undefined) {
     if (body.size !== null && typeof body.size !== 'string') {
       throw badRequest('Le champ « size » doit être une chaîne ou null.')
+    }
+    if (typeof body.size === 'string' && body.size.length > MAX_SIZE_LENGTH) {
+      throw badRequest(`Le champ « size » dépasse ${MAX_SIZE_LENGTH} caractères.`)
     }
     data.size = body.size as string | null
   }

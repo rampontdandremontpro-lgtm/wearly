@@ -1,12 +1,12 @@
 import { Router } from 'express'
-import { asyncHandler } from '../middlewares/asyncHandler.js'
+import { asyncHandler } from '../middlewares/asyncHandler'
 import {
   listClothes,
   getClothing,
   createClothing,
   updateClothing,
   deleteClothing,
-} from '../controllers/clothes.controller.js'
+} from '../controllers/clothes.controller'
 
 const router = Router()
 

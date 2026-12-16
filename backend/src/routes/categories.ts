@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { asyncHandler } from '../middlewares/asyncHandler.js'
-import { listCategories } from '../controllers/categories.controller.js'
+import { asyncHandler } from '../middlewares/asyncHandler'
+import { listCategories } from '../controllers/categories.controller'
 
 const router = Router()
 

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import * as colorsRepository from '../repositories/colors.repository.js'
+import * as colorsRepository from '../repositories/colors.repository'
 
 /** GET /api/colors — liste toutes les couleurs. */
 export async function listColors(_req: Request, res: Response): Promise<void> {

@@ -149,3 +149,28 @@ Ouvrir `http://localhost:5173` et suivre :
   revient à « aucun avatar ».
 - Backend arrêté → page en erreur avec « Réessayer ».
 - Responsive : aperçu au-dessus du formulaire sur mobile, deux colonnes sur grand écran.
+
+### 2.12 Mannequin 3D (avatar)
+- `/avatar` : le mannequin 3D procédural s'affiche (aucun chargement externe).
+- Rotation à la souris (glisser) et au tactile ; zoom à la molette/pincement ; rotation
+  verticale limitée (ne passe pas sous le sol).
+- Les curseurs « Rotation » et « Zoom » pilotent le même point de vue ; « Réinitialiser
+  la vue » remet 20°/100 %.
+- Sélection Féminin/Masculin : la silhouette change immédiatement (épaules, proportions).
+- Morphologie A/V/H/X/O et les cinq mensurations : le mannequin 3D **se déforme** en direct
+  (taille, poids, poitrine, taille, hanches).
+- **Taille** : le mannequin devient réellement plus grand/petit (1 unité = 1 m) ; avec le
+  **cadrage de référence fixe** et la **règle graduée** (50/100/150/200 cm), 140 cm est
+  clairement plus petit que 205 cm à l'écran.
+- **« Ajuster la vue »** recadre sur le mannequin courant ; **« Réinitialiser la vue »**
+  revient au cadrage de référence + rotation 20° + zoom 100 %.
+- **Posture** : bras légèrement écartés du torse (pose A), épaules en pente douce, pieds et
+  mains arrondis (pas de pointes), silhouette lisse et neutre.
+- Couleur de peau : le matériau change de teinte en direct (y compris peaux foncées,
+  volumes toujours lisibles grâce à l'éclairage).
+- Basculement manuel « Mannequin 3D » ↔ « Aperçu paramétrique » (sous l'aperçu).
+- WebGL indisponible ou erreur de rendu : l'aperçu paramétrique s'affiche automatiquement
+  avec un message, et la page reste utilisable.
+- Qualité : silhouette lisse (pas de facettes), proportions naturelles, éclairage doux,
+  ombre discrète.
+- Responsive 360 px / 768 px / desktop : l'aperçu reste cadré.

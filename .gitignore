@@ -25,3 +25,6 @@ Thumbs.db
 
 # Sources temporaires du prototype Figma Make
 /figma-reference/
+
+# Modèles 3D bruts (téléchargés, avant optimisation) — volumineux, non versionnés
+frontend/models-raw/

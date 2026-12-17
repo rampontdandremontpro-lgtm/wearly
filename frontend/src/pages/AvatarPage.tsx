@@ -10,7 +10,7 @@ import type {
 import { useAvatar } from '../hooks/useAvatar'
 import { useToast } from '../components/ui/toastContext'
 import { createAvatar, deleteAvatar, putMeasurements, updateAvatar } from '../api/avatar.api'
-import { Mannequin } from '../components/avatar/Mannequin'
+import { MannequinView } from '../components/avatar/MannequinView'
 import {
   DEFAULT_MEASUREMENTS,
   MEASUREMENT_FIELDS,
@@ -19,6 +19,7 @@ import {
   type AvatarDraft,
   type MeasurementKey,
 } from '../components/avatar/mannequinConfig'
+import type { FramingMode } from '../components/avatar/three/constants'
 import { Heading } from '../components/ui/Heading'
 import { Loading } from '../components/ui/Loading'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
@@ -86,6 +87,7 @@ export function AvatarPage() {
   const [edits, setEdits] = useState<Partial<AvatarDraft>>({})
   const [rotation, setRotation] = useState(20)
   const [zoom, setZoom] = useState(100)
+  const [framing, setFraming] = useState<FramingMode>('reference')
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
@@ -198,7 +200,14 @@ export function AvatarPage() {
         {/* Aperçu et caméra */}
         <section className="overflow-hidden border border-beige bg-paper">
           <div className="grid h-[370px] place-items-center overflow-hidden bg-linen sm:h-[520px]">
-            <Mannequin settings={mannequinSettings} rotation={rotation} zoom={zoom} />
+            <MannequinView
+              settings={mannequinSettings}
+              framing={framing}
+              rotation={rotation}
+              zoom={zoom}
+              onRotationChange={setRotation}
+              onZoomChange={setZoom}
+            />
           </div>
           <div className="grid gap-2 p-4 sm:grid-cols-2 sm:gap-4">
             <label className="flex min-h-11 flex-col justify-center gap-1">
@@ -209,7 +218,10 @@ export function AvatarPage() {
               <span>Zoom · {zoom} %</span>
               <input type="range" className="w-full accent-wine" min={65} max={128} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
             </label>
-            <button type="button" className={`${textLink} justify-self-start`} onClick={() => { setRotation(20); setZoom(100) }}>
+            <button type="button" className={`${textLink} justify-self-start`} onClick={() => setFraming('fit')}>
+              <Icon name="rotate" /> Ajuster la vue
+            </button>
+            <button type="button" className={`${textLink} justify-self-start`} onClick={() => { setFraming('reference'); setRotation(20); setZoom(100) }}>
               <Icon name="rotate" /> Réinitialiser la vue
             </button>
           </div>

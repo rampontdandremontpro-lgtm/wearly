@@ -302,3 +302,27 @@ La page `/avatar` (`AvatarPage`) connecte le mannequin procédural au backend
 - **Suppression** : `DELETE /api/avatar` (cascade des mensurations), avec confirmation.
 - **Réinitialisation** : « Réinitialiser la vue » (caméra : rotation/zoom) est distincte
   de « Annuler les changements » (données).
+
+---
+
+## 15. Mannequin 3D procédural (Three.js / React Three Fiber)
+
+La page Avatar affiche un **mannequin 3D procédural** (`components/avatar/three/`) :
+
+- `buildMannequinGeometry.ts` : construit le maillage (`BufferGeometry`) à partir des
+  anneaux du corps et des réglages — **réagit réellement** à la silhouette, à la
+  morphologie et aux cinq mensurations.
+- `ProceduralMannequin.tsx` : reconstruit la géométrie quand la forme change, applique la
+  couleur de peau sur un matériau satiné, et libère les buffers GPU obsolètes.
+- `MannequinScene.tsx` : la scène `<Canvas>` (éclairage studio, ombre `ContactShadows`).
+- `CameraRig.tsx` : synchronise les curseurs Rotation/Zoom avec `OrbitControls`.
+- `MannequinView.tsx` : affiche le 3D par défaut et **bascule automatiquement** vers le
+  Canvas 2D (`Mannequin.tsx`) en cas d'absence de WebGL ou d'erreur de rendu (via
+  `ThreeErrorBoundary`).
+- `constants.ts` : hauteur cible et constantes de cadrage.
+- `anatomy.ts` : repères anatomiques typés (cou, épaules, poitrine, taille, hanches,
+  coudes, poignets, genoux, chevilles) et profils de sections, pour un futur habillage.
+
+La page `/avatar` est chargée en `React.lazy` : Three.js/R3F/Drei ne sont téléchargés
+que sur cette page. Le détail pédagogique (géométrie procédurale, meshes, matériaux,
+normales, caméra, secours) est documenté dans `docs/AVATAR_3D.md`.

@@ -9,9 +9,9 @@ dressing (vêtements, tenues, catégories, marques, couleurs) avec persistance *
 
 > **État actuel** : l'API backend **et** le frontend sont fonctionnels pour l'**accueil**
 > (dashboard dynamique), le **dressing** (vêtements, catégories, marques, couleurs), le
-> **lookbook** (tenues) et l'**avatar** (mannequin 2D + mensurations), avec TypeORM +
-> MariaDB. Les évolutions 3D (cabine d'essayage, habillage) restent à développer. Voir
-> `docs/API.md` et `docs/FRONTEND.md`.
+> **lookbook** (tenues) et l'**avatar** (mannequin 3D procédural Three.js + mensurations,
+> avec repli Canvas 2D), avec TypeORM + MariaDB. Les évolutions restantes : cabine
+> d'essayage et habillage 3D. Voir `docs/API.md`, `docs/FRONTEND.md` et `docs/AVATAR_3D.md`.
 
 ---
 
@@ -296,6 +296,19 @@ Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
 - **`docs/TESTS_MANUELS.md`** — procédure de test dans le navigateur (wearly_test).
 - **`docs/VALIDATION.md`** — class-validator et class-transformer (inputs, plainToInstance,
   validate, presenters, validation statique vs runtime).
+- **`docs/BAREME_AUDIT.md`** — audit du barème TypeScript /20 (preuves par critère).
+
+---
+
+## Parcours de démonstration rapide (soutenance)
+
+1. **Accueil** (`/`) → statistiques réelles, dernières pièces et tenues.
+2. **Mon dressing** (`/dressing`) → rechercher/filtrer, marquer un favori,
+   « Ajouter une pièce ».
+3. **Favoris** (`/dressing/favoris`) → liste filtrée.
+4. **Mes tenues** (`/tenues`) → « Créer une tenue », composer, enregistrer, consulter.
+5. **Mon avatar** (`/avatar`) → silhouette femme/homme, morphologie, mensurations,
+   couleur de peau, rotation/zoom ; bascule « Aperçu paramétrique » (repli Canvas 2D).
 
 ---
 

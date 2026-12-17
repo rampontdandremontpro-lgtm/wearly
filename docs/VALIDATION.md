@@ -162,11 +162,37 @@ Le même principe s'applique à `OutfitPresenter` (avec `@Type(() => ClothingPre
 
 ## 7. Exemples réels dans Wearly
 
-- **Inputs** : `backend/src/inputs/clothing.input.ts`, `backend/src/inputs/outfit.input.ts`.
+- **Inputs** : `backend/src/inputs/clothing.input.ts`, `backend/src/inputs/outfit.input.ts`,
+  `backend/src/inputs/avatar.input.ts`, `backend/src/inputs/body-measurement.input.ts`.
 - **`plainToInstance` + `validate`** : `backend/src/validators/helpers.ts` (`validateInput`).
 - **Presenters** : `backend/src/presenters/clothing.presenter.ts`,
-  `backend/src/presenters/outfit.presenter.ts`, `backend/src/presenters/color.presenter.ts`.
-- **Mappers** : `backend/src/mappers/clothing.mapper.ts`, `outfit.mapper.ts`, `color.mapper.ts`.
+  `backend/src/presenters/outfit.presenter.ts`, `backend/src/presenters/color.presenter.ts`,
+  `backend/src/presenters/avatar.presenter.ts`,
+  `backend/src/presenters/body-measurement.presenter.ts`.
+- **Mappers** : `backend/src/mappers/clothing.mapper.ts`, `outfit.mapper.ts`, `color.mapper.ts`,
+  `avatar.mapper.ts`, `body-measurement.mapper.ts`.
+
+### Le décorateur personnalisé `@IsMeasurement`
+
+Pour les mensurations (`DECIMAL(5,2)`), aucun décorateur standard ne suffit à exprimer
+« nombre fini, strictement positif, ≤ 999,99, au plus 2 décimales » **sans arrondi
+silencieux**. Wearly définit donc un décorateur sur mesure
+(`backend/src/validators/measurement.ts`) via `@ValidatorConstraint` + `registerDecorator`
+(le même mécanisme que `@MaxByteLength`) :
+
+```ts
+validate(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return false
+  if (value < 0.01 || value > 999.99) return false
+  const scaled = value * 100
+  return Math.abs(scaled - Math.round(scaled)) < 1e-6 // au plus 2 décimales
+}
+```
+
+La comparaison `scaled - Math.round(scaled)` (avec tolérance `1e-6`) détecte proprement
+une valeur trop précise (ex. `1.234`) sans être victime des arrondis flottants, ni des
+écritures scientifiques (`1e-7`) — ces dernières étant de toute façon rejetées par la borne
+minimale `0.01`.
 
 ---
 

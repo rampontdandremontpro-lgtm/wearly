@@ -421,3 +421,43 @@ Avantages de TypeORM ici : plus de SQL en dur, mapping automatique `snake_case` 
 `camelCase`, relations chargées via `relations`, transactions et verrouillage intégrés,
 code plus lisible et moins répétitif. Le prix : une couche d'abstraction à comprendre et
 à configurer.
+
+---
+
+## 17. Relations 1:1 de l'avatar (`users` ↔ `avatars` ↔ `body_measurements`)
+
+L'avatar illustre deux relations **one-to-one** successives, protégées par des
+contraintes UNIQUE :
+
+```
+users (1) ──<1:1>── avatars (1) ──<1:1>── body_measurements
+  id               user_id UNIQUE          avatar_id UNIQUE
+```
+
+- `Avatar.userId` est `@Column({ unique: true })` + `@OneToOne(() => User)` avec
+  `@JoinColumn({ name: 'user_id' })` : un utilisateur possède **au plus un** avatar.
+- `BodyMeasurement.avatarId` est `@Column({ unique: true })` + `@OneToOne(() => Avatar)`
+  avec `@JoinColumn({ name: 'avatar_id' })` : un avatar possède **au plus un**
+  enregistrement de mensurations.
+- La FK `body_measurements.avatar_id` est en **`ON DELETE CASCADE`** : supprimer un avatar
+  supprime ses mensurations, sans toucher aux vêtements ni aux tenues (la FK
+  `avatars.user_id` est en `ON DELETE RESTRICT`).
+
+### Concurrence et transactions
+
+Comme pour le dressing, chaque écriture avatar/mensurations s'exécute dans une
+`dataSource.transaction()`, **précédée du verrou pessimiste sur `users`**
+(`lockOwner`) — le même point de sérialisation que les vêtements et tenues. Ce verrou
+garantit qu'une double création d'avatar ne peut pas violer `UNIQUE(user_id)` : le
+second appel attend le verrou puis détecte l'existence et renvoie `409`.
+
+Le `PUT /api/avatar/measurements` est un **upsert transactionnel** : après verrou,
+l'existence des mensurations est testée (`findOne … FOR UPDATE`), puis l'enregistrement
+est mis à jour ou inséré. `UNIQUE(avatar_id)` empêche tout doublon résiduel.
+
+### Conversion DECIMAL explicite
+
+La colonne `DECIMAL(5,2)` est lue par TypeORM comme une **chaîne** (`'170.50'`). Le mapper
+`body-measurement.mapper.ts` la convertit en `number | null` via `Number(value)` en
+vérifiant `Number.isFinite` (refus d'une valeur non finie). À l'écriture, le nombre validé
+est converti en chaîne via `toFixed(2)` (exact, car la précision est déjà contrôlée).

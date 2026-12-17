@@ -58,7 +58,7 @@ Toute erreur renvoie le format :
 
 | Méthode | Route | Description |
 |---------|-------|-------------|
-| GET | `/api/health` | Vérifie la connexion à la base (`SELECT 1`). `200` si OK, `503` sinon. |
+| GET | `/api/health` | Vérifie la connexion à la base (`SELECT 1`). `200` si OK, `503` sinon. En mode test uniquement (`EXPOSE_DB_NAME=1`), la réponse inclut `database` (nom de la base réellement connectée) pour permettre aux scripts de test de vérifier la base avant toute écriture. |
 
 ### Référentiels (lecture seule)
 
@@ -187,6 +187,60 @@ sont **remplacés** ; `description: null` efface la description.
 - Supprimer une tenue supprime ses associations (`ON DELETE CASCADE`) **sans** supprimer
   les vêtements associés.
 
+### Avatar
+
+| Méthode | Route | Description |
+|---------|-------|-------------|
+| GET | `/api/avatar` | Avatar du compte démo (`404` si aucun) |
+| POST | `/api/avatar` | Crée l'avatar → `201` (`409` si déjà présent) |
+| PATCH | `/api/avatar` | Modifie partiellement l'avatar |
+| DELETE | `/api/avatar` | Supprime l'avatar (et ses mensurations) → `204` |
+| GET | `/api/avatar/measurements` | Mensurations de l'avatar (`404` si absentes) |
+| PUT | `/api/avatar/measurements` | Crée ou remplace intégralement les mensurations |
+| DELETE | `/api/avatar/measurements` | Supprime les mensurations → `204` |
+
+L'avatar est **unique** pour le compte de démonstration (`user_id` UNIQUE). Réponse
+`AvatarPresenter` :
+
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "baseModel": "female",
+  "morphology": "X",
+  "skinColor": "#702B3C",
+  "createdAt": "2026-12-16T13:23:09.000Z"
+}
+```
+
+- `baseModel` : `"female"` ou `"male"` (obligatoire à la création).
+- `morphology` : `"A" | "V" | "H" | "X" | "O"` ou `null` (facultatif).
+- `skinColor` : couleur hexadécimale `#RRGGBB` ou `null` (facultatif).
+- `id`, `userId` et `createdAt` sont contrôlés par le serveur.
+
+#### Corps de création (`POST`)
+
+```json
+{ "baseModel": "female", "morphology": "X", "skinColor": "#702B3C" }
+```
+
+#### Corps de modification (`PATCH`)
+
+Tous les champs sont facultatifs. `morphology: null` ou `skinColor: null` efface la valeur.
+
+#### Mensurations (`PUT /api/avatar/measurements`)
+
+Les cinq propriétés sont **exigées**, chacune étant un nombre valide ou `null` :
+
+```json
+{ "heightCm": 170.5, "weightKg": 65, "chestCm": 90.25, "waistCm": 75, "hipCm": 98 }
+```
+
+- Valeurs compatibles `DECIMAL(5,2)` : finies, strictement positives (`0.01` à `999.99`),
+  au plus 2 décimales (aucun arrondi silencieux).
+- Réponse `BodyMeasurementPresenter` : `{ id, avatarId, heightCm, weightKg, chestCm,
+  waistCm, hipCm }` (nombres ou `null`).
+
 ---
 
 ## Règles métier appliquées
@@ -207,6 +261,14 @@ sont **remplacés** ; `description: null` efface la description.
 10. Toutes les mutations (vêtements **et** tenues) partagent le même **verrou pessimiste
     sur le propriétaire**, garantissant l'absence de tenue vide ou invalide en cas de
     concurrence.
+11. **Avatar** : unique par compte (`user_id` UNIQUE) ; création concurrente refusée par
+    le verrou propriétaire (`409` en double) ; suppression de l'avatar = cascade des
+    mensurations, sans toucher aux vêtements ni aux tenues.
+12. **Mensurations** : un seul enregistrement par avatar (`avatar_id` UNIQUE) ; `PUT`
+    remplace intégralement ; valeurs `DECIMAL(5,2)` finies, strictement positives, au plus
+    2 décimales (aucun arrondi silencieux).
+13. Aucune route avatar/mensurations n'accepte de `userId` ni d'`avatarId` côté client :
+    tout est rattaché au compte de démonstration côté serveur.
 
 ---
 

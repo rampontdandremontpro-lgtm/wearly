@@ -14,6 +14,8 @@ export interface AppConfig {
   port: number
   corsOrigin: string
   db: DbConfig
+  /** Expose le nom de la base dans `/api/health` (environnement de test uniquement). */
+  exposeDbName: boolean
 }
 
 let cached: AppConfig | null = null
@@ -48,6 +50,9 @@ export function loadConfig(): AppConfig {
   cached = {
     port: Number(process.env.PORT ?? 3000),
     corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+    // Diagnostic réservé aux tests : `EXPOSE_DB_NAME=1` ajoute le champ `database`
+    // à `/api/health` pour permettre aux scripts de vérifier la base réellement connectée.
+    exposeDbName: process.env.EXPOSE_DB_NAME === '1' || process.env.EXPOSE_DB_NAME === 'true',
     db: {
       host: process.env.DB_HOST as string,
       port: dbPort,

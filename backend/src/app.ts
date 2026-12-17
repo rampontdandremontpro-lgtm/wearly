@@ -1,12 +1,13 @@
 import cors from 'cors'
 import express, { type Express } from 'express'
 import type { AppConfig } from './config/env'
-import healthRouter from './routes/health'
+import { createHealthRouter } from './routes/health'
 import categoriesRouter from './routes/categories'
 import brandsRouter from './routes/brands'
 import colorsRouter from './routes/colors'
 import clothesRouter from './routes/clothes'
 import outfitsRouter from './routes/outfits.routes'
+import avatarRouter from './routes/avatar.routes'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler'
 
 /**
@@ -24,12 +25,13 @@ export function createApp(config: AppConfig): Express {
   app.use(cors({ origin: config.corsOrigin }))
   app.use(express.json())
 
-  app.use('/api/health', healthRouter)
+  app.use('/api/health', createHealthRouter(config.db.name, config.exposeDbName))
   app.use('/api/categories', categoriesRouter)
   app.use('/api/brands', brandsRouter)
   app.use('/api/colors', colorsRouter)
   app.use('/api/clothes', clothesRouter)
   app.use('/api/outfits', outfitsRouter)
+  app.use('/api/avatar', avatarRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

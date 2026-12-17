@@ -340,7 +340,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* mon choix est enregistré en base.
 - **Priorité** : Should
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ### US-21 — Visualiser mon avatar en 3D (rotation et zoom)
 
@@ -382,7 +382,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* un message d'erreur m'invite à corriger la valeur.
 - **Priorité** : Should
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ### US-24 — Sauvegarder et consulter mes mensurations
 
@@ -394,7 +394,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* les valeurs sauvegardées sont affichées et modifiables.
 - **Priorité** : Should
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ---
 

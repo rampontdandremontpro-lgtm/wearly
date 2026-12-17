@@ -273,3 +273,32 @@ La page d'accueil (`HomePage`) est entièrement dynamique : elle consomme
 - Chaque section gère indépendamment chargement / erreur / vide : si les vêtements se
   chargent mais pas les tenues, les données disponibles restent affichées et seule la
   section concernée signale l'erreur (avec « Réessayer »).
+
+---
+
+## 14. Avatar et mensurations (page « Mon avatar »)
+
+La page `/avatar` (`AvatarPage`) connecte le mannequin procédural au backend
+(`GET/POST/PATCH/DELETE /api/avatar` + `GET/PUT/DELETE /api/avatar/measurements`).
+
+- **Chargement** : le hook `useAvatar` récupère l'avatar et les mensurations en parallèle ;
+  un `404` (absence) est traité comme un état normal (`null`), jamais comme une erreur.
+- **Brouillon dérivé** : le formulaire n'initialise **pas** d'état via un `useEffect`.
+  Le brouillon affiché est dérivé pendant le rendu = `buildDraft(avatar, measurements)`
+  (données sauvegardées) + surcouche `edits` (modifications non enregistrées).
+  « Annuler les changements » vide simplement la surcouche.
+- **Valeurs null** : chaque mensuration est `number | null`. Quand elle est `null`, le
+  curseur affiche une valeur d'aperçu (`DEFAULT_MEASUREMENTS`) mais le libellé indique
+  « Non renseigné » ; ces valeurs d'aperçu **ne sont jamais enregistrées** (le corps PUT
+  envoie `null`). Un bouton « Effacer » ramène une mensuration à `null`.
+- **Mannequin procédural** (`components/avatar/Mannequin.tsx`) : canvas 2D (aucune
+  dépendance 3D), repris du prototype Figma. Il projette des anneaux 3D sur le plan, triés
+  par profondeur, et adapte approximativement la silhouette à `baseModel`, `morphology`,
+  `skinColor` et aux cinq mensurations. C'est une **représentation indicative**, pas une
+  simulation anatomique.
+- **Enregistrement** : `POST` (création) ou `PATCH` (modification) de l'avatar, puis
+  `PUT` des mensurations. En cas d'échec du `PUT` après un avatar enregistré, l'avatar est
+  conservé et les modifications de mensurations restent dans le brouillon pour réessayer.
+- **Suppression** : `DELETE /api/avatar` (cascade des mensurations), avec confirmation.
+- **Réinitialisation** : « Réinitialiser la vue » (caméra : rotation/zoom) est distincte
+  de « Annuler les changements » (données).

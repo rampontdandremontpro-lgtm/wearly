@@ -130,3 +130,22 @@ Ouvrir `http://localhost:5173` et suivre :
 - Backend arrêté → chaque section affiche son erreur avec « Réessayer » ; les données
   encore disponibles restent visibles.
 - Responsive : hero empilé sur mobile, statistiques en colonne puis en ligne.
+
+### 2.11 Avatar et mensurations
+- `/avatar` : le mannequin s'affiche (repli « représentation approximative » sans image).
+- Sans avatar en base : l'interface affiche les valeurs par défaut et « Non renseigné »
+  pour les mensurations ; aucun avatar n'est créé automatiquement au chargement.
+- Sélectionner « Féminin »/« Masculin », une morphologie, une couleur de peau : le
+  mannequin se met à jour **avant** l'enregistrement.
+- Déplacer les curseurs de mensurations : la silhouette s'adapte ; « Effacer » remet une
+  mensuration à « Non renseigné ».
+- Rotation (−180° à 180°) et zoom (65 % à 128 %) ; « Réinitialiser la vue » remet 20°/100 %
+  sans toucher aux données.
+- **Enregistrer mon avatar** : création (première fois) puis modification ; après
+  rechargement de la page, les données sont restaurées depuis MariaDB (pas de localStorage).
+- « Annuler les changements » restaure les valeurs sauvegardées ; le message « Modifications
+  non enregistrées » disparaît.
+- **Supprimer** (avec confirmation) : l'avatar et ses mensurations sont supprimés, l'état
+  revient à « aucun avatar ».
+- Backend arrêté → page en erreur avec « Réessayer ».
+- Responsive : aperçu au-dessus du formulaire sur mobile, deux colonnes sur grand écran.

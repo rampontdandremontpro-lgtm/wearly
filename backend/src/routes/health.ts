@@ -9,11 +9,10 @@ import { AppDataSource } from '../config/data-source'
  *  - 503 Service Unavailable  : base non initialisée ou indisponible.
  *
  * Le champ `database` n'est ajouté que lorsque `exposeDbName` est vrai (variable
- * `EXPOSE_DB_NAME=1`, réservée à l'environnement de test). Il permet aux scripts
- * de test de confirmer la base réellement connectée avant toute écriture, sans
- * exposer le nom de la base en production.
+ * `EXPOSE_DB_NAME=1`, réservée à l'environnement de test). Sa valeur provient de
+ * `SELECT DATABASE()` (base réellement connectée), pas de la simple configuration.
  */
-export function createHealthRouter(dbName: string, exposeDbName: boolean): Router {
+export function createHealthRouter(exposeDbName: boolean): Router {
   const router = Router()
 
   router.get('/', async (_req, res) => {
@@ -24,7 +23,11 @@ export function createHealthRouter(dbName: string, exposeDbName: boolean): Route
       }
       await AppDataSource.query('SELECT 1')
       const body: Record<string, string> = { status: 'ok', message: 'API et base de données opérationnelles' }
-      if (exposeDbName) body.database = dbName
+      if (exposeDbName) {
+        // Confirme la base réellement connectée (pas seulement la config) via SELECT DATABASE().
+        const rows = (await AppDataSource.query('SELECT DATABASE() AS db')) as Array<{ db: string | null }>
+        body.database = rows[0]?.db ?? 'unknown'
+      }
       res.json(body)
     } catch (err) {
       console.error('Échec de la connexion MySQL :', err)

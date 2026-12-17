@@ -25,7 +25,7 @@ export function createApp(config: AppConfig): Express {
   app.use(cors({ origin: config.corsOrigin }))
   app.use(express.json())
 
-  app.use('/api/health', createHealthRouter(config.db.name, config.exposeDbName))
+  app.use('/api/health', createHealthRouter(config.exposeDbName))
   app.use('/api/categories', categoriesRouter)
   app.use('/api/brands', brandsRouter)
   app.use('/api/colors', colorsRouter)

@@ -22,3 +22,6 @@ Thumbs.db
 
 # Builds TypeScript
 *.tsbuildinfo
+
+# Sources temporaires du prototype Figma Make
+/figma-reference/

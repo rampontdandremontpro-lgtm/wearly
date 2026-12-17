@@ -1,0 +1,104 @@
+# Tests manuels — procédure navigateur (wearly_test)
+
+Ce document décrit comment **tester soi-même** le frontend Wearly dans un navigateur,
+connecté à une instance backend **dédiée à la base de test `wearly_test`** (jamais la base
+principale `wearly`).
+
+---
+
+## 1. Préparer l'environnement de test
+
+### 1.1 Backend de test (port 3001, base `wearly_test`)
+
+```bash
+cd backend
+npm run build                 # compile TypeORM + entités
+DB_NAME=wearly_test PORT=3001 node dist/backend/src/index.js
+```
+
+Vérifier la base réellement connectée (à faire avant toute écriture) :
+
+```bash
+# via MySQL (phpMyAdmin ou client)
+mysql -u root -e "USE wearly_test; SELECT DATABASE();"   # doit afficher wearly_test
+```
+
+> Les scripts d'écriture `backend/scripts/check-rollback.cjs` et
+> `check-outfit-rollback.cjs` vérifient déjà `SELECT DATABASE()` et ciblent en dur
+> `wearly_test`.
+
+### 1.2 Frontend de test (pointe vers le port 3001)
+
+```bash
+cd frontend
+VITE_API_URL=http://localhost:3001 npm run dev
+# → http://localhost:5173
+```
+
+> Sans `VITE_API_URL`, le frontend pointe par défaut sur `http://localhost:3000`
+> (base principale). Toujours utiliser `http://localhost:3001` pour les tests d'écriture.
+
+### 1.3 Réinitialiser les données de test (optionnel)
+
+```bash
+mysql -u root <<'SQL'
+USE wearly_test;
+DELETE FROM outfit_clothes; DELETE FROM outfits;
+DELETE FROM clothing_colors; DELETE FROM clothes;
+ALTER TABLE clothes AUTO_INCREMENT = 1;
+ALTER TABLE outfits AUTO_INCREMENT = 1;
+INSERT INTO clothes (id, user_id, category_id, brand_id, name, image_url, size, is_favorite) VALUES
+  (1, 1, 1, NULL, 'Haut A', '/images/a.jpg', 'M', FALSE),
+  (2, 1, 2, NULL, 'Bas A', '/images/b.jpg', 'M', FALSE);
+INSERT INTO clothing_colors (clothes_id, color_id) VALUES (1,1),(2,2);
+SQL
+```
+
+---
+
+## 2. Procédure de test dans le navigateur
+
+Ouvrir `http://localhost:5173` et suivre :
+
+### 2.1 Navigation
+- Cliquer sur **Accueil / Mon dressing / Mes tenues / Mon avatar**.
+- Vérifier que `/tenues` et `/avatar` affichent « Bientôt disponible ».
+- Saisir une URL inexistante (ex. `http://localhost:5173/xyz`) → page 404.
+- Réduire la fenêtre (mobile) → la navigation passe sur 4 colonnes.
+
+### 2.2 Ajout d'un vêtement
+1. **Ajouter une pièce** (`/dressing/nouveau`).
+2. Renseigner nom, catégorie, au moins une couleur, une image (`/images/veste.jpg`).
+3. **Enregistrer** → retour sur le dressing + notification « Pièce enregistrée ».
+4. Recharger la page → la pièce est toujours là (persistance MariaDB).
+
+### 2.3 Consultation et modification
+- Cliquer sur une carte → `/dressing/:id` prérempli.
+- Modifier le nom, **Enregistrer** → la liste est mise à jour.
+- Effacer la marque/taille → le champ est envoyé à `null` (vérifiable dans la réponse).
+
+### 2.4 Suppression et erreur 409
+- **Supprimer** une pièce libre → confirmation → 204, la pièce disparaît.
+- **Supprimer** une pièce qui est la seule d'une tenue → notification
+  « Suppression impossible : cette pièce est indispensable à une tenue. » (409), la
+  pièce reste affichée.
+
+### 2.5 Favoris persistants
+- Cliquer sur le **cœur** d'une carte → notification + bascule.
+- Ouvrir **Favoris** (`/dressing/favoris`) → seuls les favoris apparaissent.
+- Recharger → le statut favori est conservé.
+
+### 2.6 Filtres et recherche
+- Rechercher par nom (champ « Rechercher une pièce »).
+- Filtrer par **catégorie** (filtre serveur `?categoryId=`), **marque**, **couleur**.
+- Vérifier le compteur « X pièces » et le bouton **Réinitialiser les filtres**.
+
+### 2.7 États d'interface
+- Dressing vide → message « Ton dressing est vide ».
+- Aucun résultat après filtre → « Aucune pièce trouvée ».
+- Image indisponible → repli « Image indisponible ».
+- Backend arrêté → page en erreur avec bouton « Réessayer ».
+
+### 2.8 Responsive
+- Tester en largeur ~360 px (mobile) et ~768 px (tablette) : grille 2 colonnes,
+  formulaires empilés, navigation compacte.

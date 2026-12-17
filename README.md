@@ -33,11 +33,16 @@ dressing (vêtements, tenues, catégories, marques, couleurs) avec persistance *
 ```text
 wearly/
 ├── frontend/            # Application React (Vite + TypeScript + Tailwind + Router)
+│   ├── public/images/   # Images (à venir)
 │   └── src/
 │       ├── main.tsx     # Point d'entrée React (BrowserRouter)
-│       ├── App.tsx      # Routes et pages (squelette)
+│       ├── App.tsx      # Routes de l'application
+│       ├── api/         # Client HTTP + appels API (clothes, références)
+│       ├── components/  # layout / ui / dressing
+│       ├── pages/       # Pages (accueil, dressing, formulaire, bientôt, 404)
+│       ├── hooks/       # useReferences, useClothes
 │       ├── types.ts     # Ré-export des types partagés
-│       └── index.css    # Import Tailwind
+│       └── index.css    # Design system Tailwind
 ├── backend/             # API Express (TypeScript, mode strict, CommonJS)
 │   └── src/
 │       ├── index.ts     # Démarrage du serveur + init DataSource
@@ -282,6 +287,11 @@ Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
   décorateurs, relations, Repository, transactions, verrouillage, migrations…).
 - **`docs/TYPESCRIPT.md`** — présentation pédagogique de TypeScript (Omit/Partial/Pick,
   DTOs, Inputs, Presenters, Entities, Mappers, Validators, module partagé…).
+- **`docs/FRONTEND.md`** — architecture du frontend React (composants, pages, hooks,
+  React Router, design system, client API, formulaires, module partagé).
+- **`docs/AUDIT.md`** — audit pédagogique : preuves TypeScript dans le code et
+  audit Clean Architecture (écarts + plan de correction).
+- **`docs/TESTS_MANUELS.md`** — procédure de test dans le navigateur (wearly_test).
 
 ---
 

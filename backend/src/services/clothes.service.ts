@@ -40,14 +40,26 @@ export async function list(categoryId?: number): Promise<ClothingPresenter[]> {
   return clothesRepository.findAll(categoryId)
 }
 
-/** Retourne un vêtement ou lève une erreur 404. */
+/**
+ * Retourne un vêtement du compte de démonstration.
+ *
+ * @param id  Identifiant du vêtement.
+ * @returns   Le vêtement complet (avec ses couleurs).
+ * @throws    `AppError` 404 si le vêtement n'existe pas.
+ */
 export async function getById(id: number): Promise<ClothingPresenter> {
   const clothing = await clothesRepository.findById(id)
   if (!clothing) throw notFound('Vêtement introuvable.')
   return clothing
 }
 
-/** Crée un vêtement après validation et vérification des références. */
+/**
+ * Crée un vêtement (validation à l'exécution puis vérification des références).
+ *
+ * @param body  Corps HTTP non typé (`unknown`), validé en `CreateClothingInput`.
+ * @returns     Le vêtement créé (avec ses couleurs).
+ * @throws      `AppError` 400 (champs invalides) ou 422 (référence inexistante).
+ */
 export async function create(body: unknown): Promise<ClothingPresenter> {
   const data = parseCreateClothingInput(body)
 
@@ -61,7 +73,14 @@ export async function create(body: unknown): Promise<ClothingPresenter> {
   return created
 }
 
-/** Modifie partiellement un vêtement après validation et vérification des références. */
+/**
+ * Modifie partiellement un vêtement (seuls les champs fournis sont modifiés).
+ *
+ * @param id    Identifiant du vêtement.
+ * @param body  Corps HTTP non typé, validé en `UpdateClothingInput`.
+ * @returns     Le vêtement modifié.
+ * @throws      `AppError` 400, 404 ou 422.
+ */
 export async function update(id: number, body: unknown): Promise<ClothingPresenter> {
   const data = parseUpdateClothingInput(body)
 
@@ -79,7 +98,13 @@ export async function update(id: number, body: unknown): Promise<ClothingPresent
   return result
 }
 
-/** Supprime un vêtement (refuse si cela viderait une tenue). */
+/**
+ * Supprime un vêtement.
+ *
+ * @param id  Identifiant du vêtement.
+ * @returns   Rien (204).
+ * @throws    `AppError` 404 si introuvable, ou 409 si la suppression viderait une tenue.
+ */
 export async function remove(id: number): Promise<void> {
   const result = await clothesRepository.remove(id, DEMO_USER_ID)
   if (result.ok) return

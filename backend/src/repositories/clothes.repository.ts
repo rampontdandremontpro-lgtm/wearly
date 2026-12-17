@@ -38,7 +38,13 @@ export async function findById(id: number): Promise<ClothingPresenter | null> {
   return toClothingPresenter(clothing)
 }
 
-/** Crée un vêtement et ses couleurs dans une transaction. Retourne l'identifiant. */
+/**
+ * Crée un vêtement et ses couleurs dans une transaction.
+ *
+ * @param data    Données validées (`CreateClothingInput`).
+ * @param userId  Identifiant du propriétaire (compte de démonstration).
+ * @returns       L'identifiant du vêtement créé.
+ */
 export async function create(data: CreateClothingInput, userId: number): Promise<number> {
   return requireDataSource().transaction(async (manager) => {
     await lockOwner(manager, userId)
@@ -63,7 +69,11 @@ export async function create(data: CreateClothingInput, userId: number): Promise
 
 /**
  * Modifie partiellement un vêtement (et remplace ses couleurs si `colorIds`).
- * Retourne `false` si le vêtement n'existe pas (ou n'appartient pas au compte).
+ *
+ * @param id      Identifiant du vêtement.
+ * @param data    Champs à modifier (`UpdateClothingInput`).
+ * @param userId  Identifiant du propriétaire.
+ * @returns       `true` si modifié, `false` si le vêtement n'existe pas (ou mauvais propriétaire).
  */
 export async function update(id: number, data: UpdateClothingInput, userId: number): Promise<boolean> {
   return requireDataSource().transaction(async (manager) => {
@@ -99,9 +109,10 @@ export async function update(id: number, data: UpdateClothingInput, userId: numb
 
 /**
  * Supprime un vêtement dans une transaction, sans jamais laisser une tenue vide.
- * - `not_found`          : vêtement inexistant ou mauvais propriétaire ;
- * - `would_empty_outfit` : le vêtement est le seul d'une tenue (conflit 409) ;
- * - `ok`                 : suppression effectuée.
+ *
+ * @param id      Identifiant du vêtement.
+ * @param userId  Identifiant du propriétaire.
+ * @returns       `{ ok: true }` si supprimé, sinon `reason: 'not_found'` ou `'would_empty_outfit'`.
  */
 export async function remove(id: number, userId: number): Promise<RemoveClothingResult> {
   return requireDataSource().transaction(async (manager) => {

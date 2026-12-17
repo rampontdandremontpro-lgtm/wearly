@@ -1,0 +1,203 @@
+# Frontend Wearly — Documentation pédagogique
+
+Cette documentation explique l'architecture du frontend React de Wearly, construit à
+partir du prototype Figma Make (`figma-reference/`) et connecté à notre API REST.
+
+---
+
+## 1. Architecture générale
+
+```
+frontend/src/
+├── api/               # Client HTTP + fonctions d'accès à l'API
+│   ├── client.ts      # wrapper fetch (GET/POST/PATCH/DELETE)
+│   ├── clothes.api.ts # routes /api/clothes
+│   └── references.api.ts # /api/categories, /api/brands, /api/colors
+├── components/
+│   ├── layout/        # Header, Footer, Layout (structure générale)
+│   ├── ui/            # composants génériques (Icon, Photo, Modal, Toast…)
+│   └── dressing/      # composants métier du dressing (GarmentCard, GarmentForm…)
+├── pages/             # une page par route React Router
+├── hooks/             # états et comportements réutilisables
+├── App.tsx            # définition des routes
+├── main.tsx           # point d'entrée React
+├── index.css          # design system Tailwind
+└── types.ts           # ré-export des contrats partagés (shared/)
+```
+
+**Séparation des responsabilités** :
+
+- **pages/** orchestrent l'affichage (données + navigation) ;
+- **components/** présentent les données (aucun appel API) ;
+- **hooks/** gèrent les états/requêtes réutilisables ;
+- **api/** communique avec le backend ;
+- **shared/** fournit les contrats TypeScript (DTOs, Inputs, Presenters).
+
+---
+
+## 2. Design system Tailwind
+
+`src/index.css` reprend fidèlement le prototype : les couleurs (`cream`, `beige`,
+`taupe`, `wine`, `ink`, `muted`, `linen`, `paper`), les polices (**Playfair Display**
+pour les titres, **Inter** pour le texte), le `@theme` Tailwind 4, le focus visible et
+`prefers-reduced-motion`.
+
+Les classes réutilisables sont centralisées dans `components/ui/classes.ts` :
+
+```ts
+export const primary = 'inline-flex min-h-11 items-center justify-center gap-3 bg-wine px-5 …'
+export const field = 'min-h-11 w-full border border-beige bg-paper px-3 …'
+```
+
+---
+
+## 3. React Router
+
+`main.tsx` enveloppe l'application dans `<BrowserRouter>`. `App.tsx` déclare les routes :
+
+```tsx
+<Routes>
+  <Route element={<Layout />}>
+    <Route path="/" element={<HomePage />} />
+    <Route path="/dressing" element={<DressingPage />} />
+    <Route path="/dressing/favoris" element={<DressingPage favorites />} />
+    <Route path="/dressing/nouveau" element={<GarmentFormPage />} />
+    <Route path="/dressing/:id" element={<GarmentFormPage />} />
+    <Route path="/tenues" element={<ComingSoonPage … />} />
+    <Route path="/avatar" element={<ComingSoonPage … />} />
+    <Route path="/bientot" element={<UpcomingPage />} />
+    <Route path="*" element={<NotFoundPage />} />
+  </Route>
+</Routes>
+```
+
+Le `Layout` partagé fournit le `Header`, le `Footer` et le défilement vers le haut à
+chaque changement de route. La navigation utilise `NavLink` (état actif) et `Link`.
+
+---
+
+## 4. Client API (`api/client.ts`)
+
+Un wrapper `fetch` centralisé lit `VITE_API_URL` (ex. `http://localhost:3000`) et
+complète le chemin `/api/…` :
+
+```ts
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+```
+
+Il gère :
+
+- `GET`, `POST`, `PATCH`, `DELETE` ;
+- les réponses JSON et **204** (sans corps) ;
+- le format d'erreur partagé `ApiError` (`{ error: { code, message, details? } }`) ;
+- les erreurs réseau (serveur injoignable).
+
+```ts
+export class ApiRequestError extends Error {
+  readonly status: number
+  readonly code: string
+  readonly details?: Record<string, string>
+}
+```
+
+Les fonctions métier (`clothes.api.ts`, `references.api.ts`) l'utilisent et renvoient
+des **types partagés** :
+
+```ts
+export function getClothes(categoryId?: number): Promise<ClothingPresenter[]> { … }
+```
+
+> Aucun secret ni dépendance backend (TypeORM, Express…) n'est importé côté frontend.
+
+---
+
+## 5. Hooks
+
+- **`useReferences`** (provider) : charge une fois catégories, marques et couleurs et les
+  partage dans toute l'application.
+- **`useClothes(categoryId?)`** : charge la liste des vêtements (filtre serveur optionnel
+  par catégorie), avec **annulation des requêtes obsolètes** (drapeau `cancelled` dans le
+  `useEffect`) et fonction `reload`.
+
+```ts
+useEffect(() => {
+  let cancelled = false
+  getClothes(categoryId).then((data) => { if (!cancelled) setClothes(data) })
+  return () => { cancelled = true }
+}, [categoryId, version])
+```
+
+---
+
+## 6. États de chargement et d'erreur
+
+Chaque page gère trois états :
+
+- **chargement** : composant `Loading` ;
+- **erreur** : composant `ErrorMessage` (avec bouton « Réessayer ») ;
+- **vide** : composant `Empty` (dressing vide, aucun résultat…).
+
+Le backend indisponible (503, erreur réseau) produit une `ErrorMessage`, jamais de
+données fictives de secours.
+
+---
+
+## 7. Formulaires contrôlés
+
+`GarmentForm` est un **formulaire contrôlé** : chaque champ est piloté par `useState`.
+
+- Validation locale (nom, catégorie, au moins une couleur, image valide).
+- Sélection multiple des couleurs (boutons à bascule).
+- Préremplissage en modification.
+- En modification, `buildUpdateInput` n'envoie **que les champs modifiés** (un champ
+  nettoyé → `null` explicite ; un champ inchangé → absent), respectant la sémantique
+  PATCH « absent ≠ null ».
+- Désactivation du bouton pendant la soumission (anti double-clic).
+- Erreurs métier de l'API affichées (`ApiRequestError.message`).
+
+---
+
+## 8. DTOs, Inputs et Presenters
+
+Le frontend importe les contrats partagés via `src/types.ts`
+(`export type * from '../../shared'`) :
+
+```ts
+import type { ClothingPresenter, CreateClothingInput, UpdateClothingInput } from '../types'
+```
+
+- **Presenters** (`ClothingPresenter`, `CategoryPresenter`…) : données lues.
+- **Inputs** (`CreateClothingInput`, `UpdateClothingInput`) : données envoyées.
+- Le frontend n'importe **jamais** d'entité TypeORM (côté backend uniquement).
+
+---
+
+## 9. Différences entre le prototype Figma et notre application réelle
+
+| Prototype Figma Make | Application Wearly réelle |
+|---|---|
+| Données fictives (`seed`, `Garment`, `Look`) | Données réelles de l'API (`ClothingPresenter`…) |
+| Navigation par hash (`#/dressing`) | React Router (`/dressing`) |
+| Identifiants `crypto.randomUUID()` | Identifiants générés par MySQL (jamais côté client) |
+| Catégories/couleurs en dur | Référentiels `GET /api/categories`, `/api/colors`… |
+| Marque en texte libre | Sélection parmi `GET /api/brands` (id) |
+| Prénom en dur + modal « profil » | Supprimé (pas d'authentification) |
+| Mention « Modifications conservées jusqu'au rechargement » | Supprimée : les données persistent via MariaDB |
+| Un seul fichier `App.tsx` | Découpage en pages/composants/hooks/api |
+
+---
+
+## 10. Persistance des données
+
+Toute création, modification, suppression ou bascule de favori appelle l'API puis
+**recharge** la liste (`reload`). Les données sont stockées dans **MariaDB** : elles
+persistent après rechargement de la page (contrairement au prototype).
+
+---
+
+## 11. Images manquantes
+
+Le composant `Photo` affiche un repli élégant (« Image indisponible ») quand le fichier
+n'existe pas. Le dossier `frontend/public/images/` est prévu pour recevoir les vraies
+images ; la liste des fichiers attendus est documentée dans
+`frontend/public/images/README.md`.

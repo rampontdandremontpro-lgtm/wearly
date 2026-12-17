@@ -225,8 +225,12 @@ export function parseCreateClothingInput(body: unknown): CreateClothingInput {
 ```
 
 Ils vérifient : types, champs autorisés, longueurs, identifiants, formats, valeurs
-nullables, doublons. Ils n'utilisent **aucune bibliothèque de validation lourde** (des
-fonctions simples suffisent ici).
+nullables, doublons.
+
+> Depuis la mission 5 bis, la validation runtime s'appuie sur **class-validator** et
+> **class-transformer** (`plainToInstance` + `validate`). Voir `docs/VALIDATION.md` pour
+> le détail : les fonctions `parse*Input` construisent désormais une instance de classe
+> décorée (`backend/src/inputs/*`) puis la valident via `validateInput`.
 
 ---
 

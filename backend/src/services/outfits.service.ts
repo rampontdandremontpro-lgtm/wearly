@@ -41,7 +41,7 @@ export async function getById(id: number): Promise<OutfitPresenter> {
  * @throws      `AppError` 400 (champs invalides) ou 422 (vêtement inexistant/non possédé).
  */
 export async function create(body: unknown): Promise<OutfitPresenter> {
-  const data = parseCreateOutfitInput(body)
+  const data = await parseCreateOutfitInput(body)
 
   const result = await outfitsRepository.create(data, DEMO_USER_ID)
   if (!result.ok) invalidClothingsError(result.missing)
@@ -60,7 +60,7 @@ export async function create(body: unknown): Promise<OutfitPresenter> {
  * @throws      `AppError` 400, 404 ou 422.
  */
 export async function update(id: number, body: unknown): Promise<OutfitPresenter> {
-  const data = parseUpdateOutfitInput(body)
+  const data = await parseUpdateOutfitInput(body)
 
   const result = await outfitsRepository.update(id, data, DEMO_USER_ID)
   if (!result.ok) {

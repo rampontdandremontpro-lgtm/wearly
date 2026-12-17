@@ -1,4 +1,5 @@
-import { badRequest } from '../middlewares/AppError'
+import { validate, type ValidationError } from 'class-validator'
+import { badRequest, unprocessable } from '../middlewares/AppError'
 
 /**
  * Utilitaires de validation partagés.
@@ -68,4 +69,52 @@ export function parseIdParam(raw: string): number {
     throw badRequest('L\u2019identifiant doit être un entier positif.')
   }
   return id
+}
+
+/** Remonte le premier message de contrainte d'une erreur (gère les tableaux imbriqués). */
+function firstConstraintMessage(error: ValidationError): string | undefined {
+  if (error.constraints) {
+    // Priorité aux contrôles de présence (champ manquant / vide).
+    if (error.constraints.isDefined) return error.constraints.isDefined
+    if (error.constraints.isNotEmpty) return error.constraints.isNotEmpty
+    return Object.values(error.constraints)[0]
+  }
+  for (const child of error.children ?? []) {
+    const message = firstConstraintMessage(child)
+    if (message) return message
+  }
+  return undefined
+}
+
+/**
+ * Valide une instance décorée avec class-validator et convertit les erreurs en `AppError`.
+ *
+ * @param instance  Instance à valider (produite par `plainToInstance`).
+ * @returns         L'instance si elle est valide.
+ * @throws          `AppError` 422 si un doublon (`arrayUnique`) est détecté, 400 sinon.
+ */
+export async function validateInput<T extends object>(instance: T): Promise<T> {
+  const errors = await validate(instance, { whitelist: true, forbidNonWhitelisted: false })
+  if (errors.length === 0) return instance
+
+  const duplicate = errors.find((error) => error.constraints && 'arrayUnique' in error.constraints)
+  if (duplicate) {
+    const field = duplicate.property
+    const message =
+      field === 'colorIds'
+        ? 'Les couleurs associées doivent être uniques.'
+        : 'Les vêtements d\u2019une tenue doivent être uniques.'
+    throw unprocessable(message, { [field]: 'Aucun doublon n\u2019est autorisé.' })
+  }
+
+  const details: Record<string, string> = {}
+  let message = 'Données invalides.'
+  for (const error of errors) {
+    const first = firstConstraintMessage(error)
+    if (first) {
+      details[error.property] = first
+      message = first
+    }
+  }
+  throw badRequest(message, details)
 }

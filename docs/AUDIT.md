@@ -180,5 +180,7 @@ connu et assumé de TypeORM (acceptable en V1, à documenter).
 | `never` | ✅ (services) |
 | Génériques | ✅ (`request<T>`) |
 | `Omit` / `Partial` / `Pick` | ✅ (shared) |
-| TSDoc `@param` / `@returns` / `@throws` | ✅ sur les fonctions publiques clés |
+| class-validator (validation runtime) | ✅ (`backend/src/inputs/*`, `validateInput`) |
+| class-transformer (plainToInstance, @Expose, @Type) | ✅ (`backend/src/presenters/*`, mappers) |
+| TSDoc `@param` / `@returns` / `@throws` / `@remarks` / `@example` | ✅ sur les fonctions publiques clés |
 | Clean Architecture (dépendances) | ⚠️ 4 écarts documentés + plan de correction |

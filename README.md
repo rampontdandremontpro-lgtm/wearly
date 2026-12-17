@@ -292,6 +292,8 @@ Ses identifiants sont dans `backend/.env` (non versionné). Le modèle
 - **`docs/AUDIT.md`** — audit pédagogique : preuves TypeScript dans le code et
   audit Clean Architecture (écarts + plan de correction).
 - **`docs/TESTS_MANUELS.md`** — procédure de test dans le navigateur (wearly_test).
+- **`docs/VALIDATION.md`** — class-validator et class-transformer (inputs, plainToInstance,
+  validate, presenters, validation statique vs runtime).
 
 ---
 

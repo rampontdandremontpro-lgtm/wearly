@@ -61,7 +61,7 @@ export async function getById(id: number): Promise<ClothingPresenter> {
  * @throws      `AppError` 400 (champs invalides) ou 422 (référence inexistante).
  */
 export async function create(body: unknown): Promise<ClothingPresenter> {
-  const data = parseCreateClothingInput(body)
+  const data = await parseCreateClothingInput(body)
 
   await assertCategoryExists(data.categoryId)
   if (data.brandId !== undefined && data.brandId !== null) await assertBrandExists(data.brandId)
@@ -82,7 +82,7 @@ export async function create(body: unknown): Promise<ClothingPresenter> {
  * @throws      `AppError` 400, 404 ou 422.
  */
 export async function update(id: number, body: unknown): Promise<ClothingPresenter> {
-  const data = parseUpdateClothingInput(body)
+  const data = await parseUpdateClothingInput(body)
 
   if (!(await clothesRepository.findById(id))) throw notFound('Vêtement introuvable.')
 

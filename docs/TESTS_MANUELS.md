@@ -117,3 +117,16 @@ Ouvrir `http://localhost:5173` et suivre :
 - Suppression : bouton **Supprimer** (avec confirmation) → retour à la galerie ; les
   vêtements restent dans le dressing.
 - Persistance : actualiser la page après création/modification/suppression.
+
+### 2.10 Accueil (dashboard dynamique)
+- `/` : le hero s'affiche (image éditoriale avec repli « Image indisponible » tant que
+  l'asset manque).
+- Statistiques : pièces, tenues et favoris correspondent aux données réelles ; pendant le
+  chargement ou en cas d'erreur, le chiffre est remplacé par « — » (jamais un faux 0).
+- « Dernières pièces » : 4 vêtements maximum, triés par id décroissant (la table
+  `clothes` n'a pas de `created_at`).
+- « Dernières tenues » : 3 tenues maximum, triées par date de création décroissante.
+- Dressing vide → « Un dressing à inventer » ; aucune tenue → « Ton lookbook commence ici ».
+- Backend arrêté → chaque section affiche son erreur avec « Réessayer » ; les données
+  encore disponibles restent visibles.
+- Responsive : hero empilé sur mobile, statistiques en colonne puis en ligne.

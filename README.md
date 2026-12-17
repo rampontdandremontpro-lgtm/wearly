@@ -7,10 +7,10 @@ intelligentes.
 Projet de cours **TypeScript** sur deux jours. La V1 se concentre sur la gestion du
 dressing (vêtements, tenues, catégories, marques, couleurs) avec persistance **MySQL**.
 
-> **État actuel** : l'API backend **et** le frontend sont fonctionnels pour le **dressing**
-> (vêtements, catégories, marques, couleurs) et le **lookbook** (tenues), avec TypeORM +
-> MariaDB. L'avatar et les évolutions 3D restent à développer. Voir `docs/API.md` et
-> `docs/FRONTEND.md`.
+> **État actuel** : l'API backend **et** le frontend sont fonctionnels pour l'**accueil**
+> (dashboard dynamique), le **dressing** (vêtements, catégories, marques, couleurs) et le
+> **lookbook** (tenues), avec TypeORM + MariaDB. L'avatar et les évolutions 3D restent à
+> développer. Voir `docs/API.md` et `docs/FRONTEND.md`.
 
 ---
 

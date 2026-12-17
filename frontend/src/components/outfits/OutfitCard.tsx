@@ -5,7 +5,7 @@ import { IconButton } from '../ui/IconButton'
 import { Icon } from '../ui/Icon'
 import { textLink } from '../ui/classes'
 
-export function OutfitCard({ outfit, onRemove }: { outfit: OutfitPresenter; onRemove: () => void }) {
+export function OutfitCard({ outfit, onRemove }: { outfit: OutfitPresenter; onRemove?: () => void }) {
   return (
     <article className="group min-w-0 border border-beige bg-paper">
       <Link
@@ -25,12 +25,14 @@ export function OutfitCard({ outfit, onRemove }: { outfit: OutfitPresenter; onRe
         <p className="line-clamp-2 min-h-13 min-w-0 break-words leading-relaxed text-muted [overflow-wrap:anywhere]">
           {outfit.description || `${outfit.clothes.length} pièce${outfit.clothes.length === 1 ? '' : 's'}`}
         </p>
-        <div className="mt-3 flex flex-wrap justify-between gap-1 border-t border-beige pt-2">
-          <Link className={textLink} to={`/tenues/${outfit.id}`}>
-            <Icon name="edit" className="size-4" /> Modifier
-          </Link>
-          <IconButton label={`Supprimer ${outfit.name}`} icon="trash" onClick={onRemove} />
-        </div>
+        {onRemove && (
+          <div className="mt-3 flex flex-wrap justify-between gap-1 border-t border-beige pt-2">
+            <Link className={textLink} to={`/tenues/${outfit.id}`}>
+              <Icon name="edit" className="size-4" /> Modifier
+            </Link>
+            <IconButton label={`Supprimer ${outfit.name}`} icon="trash" onClick={onRemove} />
+          </div>
+        )}
       </div>
     </article>
   )

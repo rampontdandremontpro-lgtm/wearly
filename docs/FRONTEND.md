@@ -253,3 +253,23 @@ export type UpdateOutfitInput = Partial<CreateOutfitInput>
   uniquement si le contenu déborde (détection via `scrollHeight`), `whitespace-pre-wrap`
   pour conserver les retours à la ligne et `overflow-wrap: anywhere` pour couper les
   chaînes sans espaces ; hauteur maximale et défilement vertical local une fois développé.
+
+---
+
+## 13. Accueil (dashboard dynamique)
+
+La page d'accueil (`HomePage`) est entièrement dynamique : elle consomme
+`GET /api/clothes` (hook `useClothes`) et `GET /api/outfits` (hook `useOutfits`) et réutilise
+`GarmentCard`, `OutfitCard` et `Composition`.
+
+- **Hero** : identité éditoriale (image `/images/editorial.webp` avec repli du composant
+  `Photo` tant que l'asset n'est pas fourni).
+- **Statistiques** : pièces, tenues et favoris calculés côté client à partir des données
+  réelles. Aucun faux zéro : `—` pendant le chargement ou en cas d'erreur.
+- **Dernières pièces** : 4 vêtements maximum. La table `clothes` n'a pas de `created_at` :
+  le tri par `id` décroissant sert d'approximation de l'ordre d'ajout (limite temporaire).
+- **Dernières tenues** : 3 tenues maximum, triées par `createdAt` décroissant puis `id`
+  décroissant.
+- Chaque section gère indépendamment chargement / erreur / vide : si les vêtements se
+  chargent mais pas les tenues, les données disponibles restent affichées et seule la
+  section concernée signale l'erreur (avec « Réessayer »).

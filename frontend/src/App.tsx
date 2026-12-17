@@ -5,6 +5,9 @@ import { ReferencesProvider } from './hooks/useReferences'
 import { HomePage } from './pages/HomePage'
 import { DressingPage } from './pages/DressingPage'
 import { GarmentFormPage } from './pages/GarmentFormPage'
+import { OutfitsPage } from './pages/OutfitsPage'
+import { OutfitDetailPage } from './pages/OutfitDetailPage'
+import { OutfitFormPage } from './pages/OutfitFormPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { UpcomingPage } from './pages/UpcomingPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -21,22 +24,10 @@ export default function App() {
             <Route path="/dressing/nouveau" element={<GarmentFormPage />} />
             <Route path="/dressing/:id" element={<GarmentFormPage />} />
 
-            <Route
-              path="/tenues"
-              element={<ComingSoonPage label="Le lookbook" title="Mes tenues" intro="Réunis tes associations préférées dans ton lookbook personnel. Cette fonctionnalité arrive bientôt." />}
-            />
-            <Route
-              path="/tenues/nouvelle"
-              element={<ComingSoonPage label="L'atelier" title="Créer une tenue" intro="La composition de tenues sera disponible dans une prochaine étape." />}
-            />
-            <Route
-              path="/tenues/vue/:id"
-              element={<ComingSoonPage label="Le lookbook" title="Détail de la tenue" intro="La consultation des tenues sera disponible dans une prochaine étape." />}
-            />
-            <Route
-              path="/tenues/:id"
-              element={<ComingSoonPage label="L'atelier" title="Modifier la tenue" intro="La modification des tenues sera disponible dans une prochaine étape." />}
-            />
+            <Route path="/tenues" element={<OutfitsPage />} />
+            <Route path="/tenues/nouvelle" element={<OutfitFormPage />} />
+            <Route path="/tenues/vue/:id" element={<OutfitDetailPage />} />
+            <Route path="/tenues/:id" element={<OutfitFormPage />} />
 
             <Route
               path="/avatar"

@@ -102,3 +102,18 @@ Ouvrir `http://localhost:5173` et suivre :
 ### 2.8 Responsive
 - Tester en largeur ~360 px (mobile) et ~768 px (tablette) : grille 2 colonnes,
   formulaires empilés, navigation compacte.
+
+### 2.9 Tenues (lookbook)
+- `/tenues` : la galerie affiche les tenues existantes (nom, description ou nombre de
+  pièces, aperçu composé des images des vêtements).
+- `/tenues/nouvelle` : sélectionner une ou plusieurs pièces du dressing (cartes à
+  bascule), donner un nom, éventuellement une description, **Enregistrer** → redirection
+  vers le détail.
+- Refus : tenue sans nom, tenue sans vêtement (messages d'erreur).
+- `/tenues/vue/:id` : détail avec la composition et la liste des pièces (liens vers
+  `/dressing/:id`).
+- `/tenues/:id` : formulaire prérempli ; modifier le nom/la description, ajouter/retirer
+  des vêtements ; vérifier que la modification du nom seul conserve les vêtements.
+- Suppression : bouton **Supprimer** (avec confirmation) → retour à la galerie ; les
+  vêtements restent dans le dressing.
+- Persistance : actualiser la page après création/modification/suppression.

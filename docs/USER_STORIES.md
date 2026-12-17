@@ -274,7 +274,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* un message m'indique qu'une tenue doit contenir au moins un vêtement.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ### US-16 — Enregistrer une tenue
 
@@ -286,7 +286,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* la tenue est persistée en base et apparaît dans ma liste de tenues.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ### US-17 — Consulter mes tenues enregistrées
 
@@ -299,7 +299,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     qui les composent.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ### US-18 — Supprimer une tenue
 
@@ -312,7 +312,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
     supprimés) et disparaît de la liste.
 - **Priorité** : Must
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ### US-19 — Modifier une tenue
 
@@ -324,7 +324,7 @@ V4 : import photo, recommandations intelligentes, météo, calendrier et histori
   - *Alors* les modifications sont enregistrées en base et affichées.
 - **Priorité** : Should
 - **Version** : V1
-- **Statut** : API faite · Frontend à faire
+- **Statut** : API faite · Frontend implémenté
 
 ---
 

@@ -201,3 +201,55 @@ Le composant `Photo` affiche un repli élégant (« Image indisponible ») quand
 n'existe pas. Le dossier `frontend/public/images/` est prévu pour recevoir les vraies
 images ; la liste des fichiers attendus est documentée dans
 `frontend/public/images/README.md`.
+
+---
+
+## 12. Le lookbook (tenues)
+
+Les pages des tenues sont connectées à l'API (`GET/POST/PATCH/DELETE /api/outfits` +
+`GET /api/clothes`) :
+
+- **`/tenues`** (`OutfitsPage`) : galerie des tenues (cartes `OutfitCard`), suppression
+  avec confirmation.
+- **`/tenues/vue/:id`** (`OutfitDetailPage`) : détail d'une tenue (composition visuelle +
+  liste des pièces liées vers le dressing).
+- **`/tenues/nouvelle`** et **`/tenues/:id`** (`OutfitFormPage`) : atelier de création /
+  modification (`OutfitForm`), sélection/désélection de vêtements, aperçu de la composition.
+
+### `OutfitPresenter` et association tenue ↔ vêtements
+
+Un **`OutfitPresenter`** est un `OutfitDto` enrichi du tableau `clothes` :
+
+```ts
+export type OutfitPresenter = OutfitDto & { clothes: ClothingPresenter[] }
+```
+
+En base, l'association entre une tenue et plusieurs vêtements est une relation
+**plusieurs-à-plusieurs** matérialisée par la table de jointure `outfit_clothes`
+(`outfit_id`, `clothes_id`). L'API renvoie directement les vêtements complets
+(`ClothingPresenter[]`) ; le frontend n'a donc jamais à manipuler la table de jointure.
+
+### `CreateOutfitInput` / `UpdateOutfitInput`
+
+```ts
+export type CreateOutfitInput = Omit<OutfitDto, 'id' | 'userId' | 'createdAt' | 'description'> & {
+  description?: string | null
+  clothingIds: number[]
+}
+export type UpdateOutfitInput = Partial<CreateOutfitInput>
+```
+
+- Le client fournit `name`, `description?` et **`clothingIds: number[]`** (jamais `id`,
+  `userId` ni `createdAt`).
+- En modification, `OutfitForm` ne renvoie que les champs modifiés (nom, description ou
+  vêtements), en distinguant `description` **absente** (inchangée) et **null** (effacée).
+
+### Affichage des descriptions longues
+
+- **Galerie** (`OutfitCard`) : aperçu limité à deux lignes (`line-clamp-2`) ; la
+  description complète reste stockée et récupérable via l'API.
+- **Détail** (`OutfitDescription`) : texte plié sur quelques lignes par défaut
+  (`line-clamp-6`), bouton accessible **« Lire la suite » / « Réduire »** affiché
+  uniquement si le contenu déborde (détection via `scrollHeight`), `whitespace-pre-wrap`
+  pour conserver les retours à la ligne et `overflow-wrap: anywhere` pour couper les
+  chaînes sans espaces ; hauteur maximale et défilement vertical local une fois développé.
